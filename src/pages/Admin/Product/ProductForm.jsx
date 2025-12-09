@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState, useMemo } from 'react'
 import { Form, Input, InputNumber, Select, Button, Row, Col, message, Switch, Modal } from 'antd'
 import { db } from '@/lib/firebase'
 import { collection, doc, getDocs, query, setDoc } from 'firebase/firestore'
@@ -6,6 +6,11 @@ import { productToPipeString } from '@/utils/product.utils.js'
 import { stringToTableInfo as parseStringToTableInfo, tableInfoToString as parseTableInfoToString } from '@/utils/tableInfo.utils.js'
 import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
+import { 
+  CATEGORY_OPTIONS, 
+  CATEGORY_DISPLAY_NAMES, 
+  CATEGORY_TO_COLLECTION 
+} from '@/constants'
 
 const reactQuillModules = {
   toolbar: [
@@ -29,15 +34,7 @@ const reactQuillFormats = [
   'link', 'image'
 ]
 
-
-const productTypeOptions = [
-  { label: 'Loa di động cũ', value: 'Loa di động cũ' },
-  { label: 'Loa karaoke cũ', value: 'Loa karaoke cũ' },
-  { label: 'Loa để bàn cũ', value: 'Loa để bàn cũ' },
-  { label: 'Tai nghe chụp tai cũ', value: 'Tai nghe chụp tai cũ' },
-  { label: 'Tai nghe nhét tai cũ', value: 'Tai nghe nhét tai cũ' },
-  { label: 'Hàng new seal', value: 'Hàng new seal' },
-]
+const productTypeOptions = CATEGORY_OPTIONS;
 
 const brandOptions = [
   { label: 'Apple', value: 'Apple' },
@@ -65,7 +62,6 @@ const conditionOptions = [
   { label: 'New Seal', value: 'New Seal' },
 ]
 
-// Thêm mảng màu sắc phổ biến
 const colorOptions = [
   { label: 'Đen', value: 'Đen', color: '#000000' },
   { label: 'Trắng', value: 'Trắng', color: '#FFFFFF' },
@@ -96,37 +92,27 @@ const colorOptions = [
 
 
 
-function getCollectionNameByCategory(category) {
-  switch (category) {
-    case 'Loa di động cũ':
-      return '03-di-dong-cu';
-    case 'Loa karaoke cũ':
-      return '05-loa-karaoke';
-    case 'Loa để bàn cũ':
-      return '04-de-ban-cu';
-    case 'Tai nghe chụp tai cũ':
-      return '02-chup-tai-cu';
-    case 'Tai nghe nhét tai cũ':
-      return '01-nhet-tai-cu';
-    case 'Hàng new seal':
-      return '06-hang-newseal';
-    default:
-      return 'test';
-  }
-}
+const getCollectionNameByCategory = (category) => 
+  CATEGORY_TO_COLLECTION[category] || 'test';
 
 
 function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }) {
-  // Nếu có initialValues.tableInfo thì parse ra tableRows, nếu không thì 1 dòng rỗng
-  const initialTableRows = initialValues.tableInfo ? parseStringToTableInfo(initialValues.tableInfo) : [{ key: '', value: '' }];
-  const [tableRows, setTableRows] = useState(
-    [{ key: '', value: '' }]
-  );
+  const stabilizeHtmlForQuill = (html) => {
+    if (typeof html !== "string") return html;
+    return html.replace(/<\/p>\s*<p>(?!)/g, '</p><p></p><p>');
+  };
+
+  const initialTableRows = useMemo(() => (
+    (initialValues.tableInfo ? parseStringToTableInfo(initialValues.tableInfo) : [{ key: '', value: '' }]).map(r => ({ ...r, value: stabilizeHtmlForQuill(r.value) }))
+  ), [initialValues.tableInfo]);
+
+  const [tableRows, setTableRows] = useState(() => (
+    initialTableRows.map(r => ({ ...r }))
+  ));
   const [category, setCategory] = useState(initialValues.category || '');
   const [colectionName, setColectionName] = useState(getCollectionNameByCategory(initialValues.category || ''));
-  const [postOptions, setPostOptions] = useState({ lable: "", value: "" })
+  const [postOptions, setPostOptions] = useState([])
 
-  //Setup Quill for "Đặc điểm nổi bật"
   const descriptionQuillRef = useRef(null)
   const [description, setDescription] = useState(initialValues.description)
   const [descriptionSavedRange, setDescriptionSavedRange] = useState(null);
@@ -139,7 +125,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
     if (range) setDescriptionSavedRange(range)
     setIsImageDescriptionModalOpen(true)
   };
-  // Insert image when user clicks "Insert"
   const insertDescriptionImage = () => {
     const editor = descriptionQuillRef.current?.getEditor()
 
@@ -159,10 +144,7 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
     setDescriptionSavedRange(null)
   };
 
-  useEffect(() => {
-    setTableRows(stabilizeRows(initialTableRows))
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialTableRows]);
+  
 
   const handleDescriptionChange = (val) => {
     setDescription(val)
@@ -174,7 +156,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
   }, []);
 
 
-  //Setup Quill for "Tính năng nổi bật"
   const highlightsQuillRef = useRef(null)
   const [highlights, setHighlights] = useState(initialValues.highlights)
   const [highlightsSavedRange, setHighlightsSavedRange] = useState(null);
@@ -188,7 +169,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
     if (range) setHighlightsSavedRange(range)
     setIsImageHighlightsModalOpen(true)
   };
-  // Insert image when user clicks "Insert"
   const insertHighlightsImage = () => {
     const editor = highlightsQuillRef.current?.getEditor()
 
@@ -231,7 +211,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
   }, [])
 
 
-  // Cập nhật colectionName khi category thay đổi
   useEffect(() => {
     setColectionName(getCollectionNameByCategory(category));
   }, [category]);
@@ -252,7 +231,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
 
   const handleRowChange = (index, field, val) => {
     const newRows = [...tableRows];
-    console.log("val", val)
     newRows[index][field] = val;
     setTableRows(newRows);
   };
@@ -265,14 +243,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
     const newRows = tableRows.filter((_, i) => i !== index);
     setTableRows(newRows);
   };
-
-  const stabilizeHtmlForQuill = (html) => {
-    if (typeof html !== "string") return html;
-    return html.replace(/<\/p>\s*<p>(?!)/g, '</p><p></p><p>');
-  };
-
-  const stabilizeRows = (rows) =>
-    rows.map(r => ({ ...r, value: stabilizeHtmlForQuill(r.value) }));
 
   const renderTableRows = () => (
 
@@ -298,8 +268,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
               ],
             }}
             onChange={(newContent) => {
-              console.log("Row", row.value)
-              console.log("val", newContent)
               handleRowChange(idx, "value", newContent)
             }
             }
@@ -351,19 +319,19 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
   const handleFinish = async (values) => {
     const result = {
       ...values,
-      product_type: values.category, // Gán product_type giống category
+      product_type: values.category, 
       tags: typeof values.tags === 'string' ? values.tags : (Array.isArray(values.tags) ? values.tags.join(',') : ''),
       images: Array.isArray(values.images) ? values.images.join(';;') : (values.images || ''),
       colors: values.colors || [],
       condition: values.condition || [],
       priceDefault: values.priceDefault || 0,
       priceForSale: values.priceForSale || 0,
-      salePercent: values.salePercent || 0, // Thêm dòng này
+      salePercent: values.salePercent || 0, 
       inventories: values.inventories || 0,
       sku: values.sku || '',
       tableInfo: parseTableInfoToString(tableRows),
-      isbestSeller: values.isbestSeller, // Thêm dòng này
-      videoUrl: values.videoUrl || '', // Thêm dòng này
+      isbestSeller: values.isbestSeller, 
+      videoUrl: values.videoUrl || '', 
       post: values.post || '',
       hightlights: highlights || '',
       description: description || '',
@@ -371,10 +339,7 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
     try {
       const page = await getNextAvailablePage();
       const pipeString = productToPipeString(result, colectionName, page)
-      // await addProduct(pipeString)
-      // Lưu vào Firestore dạng map: page -> { timestamp: pipeString }
-      const timestamp = Math.floor(Date.now() / 1000) // số giây hiện tại
-      // Ghi vào đúng document pageN, thêm field mới với key là timestamp
+      const timestamp = Math.floor(Date.now() / 1000)
       await upsertField(timestamp, pipeString, page)
       message.success('Thêm sản phẩm thành công!')
     } catch (err) {
@@ -383,28 +348,22 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
     }
   }
 
-  // Khi submit form
   const handleFormFinish = async (values) => {
-    // // Đảm bảo tableInfo luôn được cập nhật từ tableRows khi submit
     values.tableInfo = parseTableInfoToString(tableRows);
     values.highlights = highlights
     values.description = description
     if (onFinish) {
-      // Nếu là sửa, gọi prop onFinish (truyền lên từ Admin)
       await onFinish(values);
     } else {
-      // Nếu là thêm mới, dùng logic cũ
       await handleFinish(values);
       onCloseForm()
     }
   }
-  //Vĩ: 11/07/2022 00:59 - Tự động correct giá bán & giá gốc & sale
   const [form] = Form.useForm();
   const handleAutoCalculate = (changedValues, allValues) => {
     const { priceDefault, priceForSale, salePercent } = allValues;
     const changedField = Object.keys(changedValues)[0];
 
-    // Nếu có giá gốc + phần trăm => tính lại giá bán
     if (
       priceDefault &&
       salePercent &&
@@ -414,7 +373,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
       form.setFieldsValue({ priceForSale: newBanLe });
     }
 
-    // Nếu có giá gốc + giá bán => tính lại phần trăm
     if (
       priceDefault &&
       priceForSale &&
@@ -424,7 +382,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
       form.setFieldsValue({ salePercent: newPercent });
     }
 
-    // Nếu đủ cả 3 trường mà sửa giá bán => tính lại phần trăm
     if (
       priceDefault &&
       priceForSale &&
@@ -435,7 +392,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
       form.setFieldsValue({ salePercent: newPercent });
     }
 
-    // Nếu đủ 3 trường mà sửa phần trăm => tính lại giá bán
     if (
       priceDefault &&
       priceForSale &&
@@ -446,7 +402,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
       form.setFieldsValue({ priceForSale: newBanLe });
     }
 
-    // Nếu có giá gốc + giá bán (sale chưa có) => tính sale
     if (
       priceDefault &&
       priceForSale &&
@@ -457,7 +412,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
       form.setFieldsValue({ salePercent: percent });
     }
 
-    // Nếu có giá gốc + phần trăm (giá bán chưa có) => tính giá bán
     if (
       priceDefault &&
       salePercent &&
@@ -471,7 +425,6 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
 
 
   return (
-    //Vĩ: 11/07/2022 00:13 - Form được sử dụng khi chỉnh sửa sản phẩm
     <div>
       <Form
         layout="vertical"
@@ -484,7 +437,7 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
         <Row gutter={16}>
           <Col span={8}>
             <Form.Item label="Danh mục" name="category" rules={[{ required: true, message: 'Vui lòng chọn loại sản phẩm' }]}>
-              <Select options={productTypeOptions} value={category} onChange={val => setCategory(val)} />
+              <Select options={productTypeOptions} onChange={val => { setCategory(val); form.setFieldsValue({ category: val }) }} />
             </Form.Item>
           </Col>
           <Col span={8}>
@@ -611,14 +564,14 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
                 style={{ width: '100%' }}
                 placeholder="Nhập link hình ảnh, Enter để thêm"
                 tokenSeparators={[',', ' ']}
-                open={false} // ⛔ Tắt dropdown
+                open={false} 
                 styles={{
                   popup: {
                     root: {
                       display: 'none',
                     },
                   },
-                }} // Cách ẩn cứng nếu cần
+                }} 
                 tagRender={({ label, closable, onClose }) => (
                   <div
                     style={{
@@ -691,11 +644,10 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
             </Form.Item>
           </Col>
         </Row>
-        {/* <Row gutter={14}> */}
         <Form.Item
           label="Bài viết sản phẩm"
           name="post"
-          style={{ width: '100%' }} // mở rộng form item ra toàn bộ
+          style={{ width: '100%' }} 
         >
           <Select
             mode="single"
@@ -703,9 +655,7 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
             options={postOptions}
           />
         </Form.Item>
-        {/* </Row> */}
 
-        {/* Thông số kỹ thuật dạng bảng 2 cột */}
         <Form.Item label="Thông số kỹ thuật">
           {renderTableRows()}
           <Button type="primary" onClick={handleAddRow} style={{ marginTop: 8, color: '#1890ff', border: '1px solid #1890ff', backgroundColor: 'white', borderRadius: '8px', fontWeight: '500' }}>
@@ -715,9 +665,7 @@ function ProductForm({ initialValues = {}, onFinish, onCloseForm, type = "add" }
 
         <Form.Item>
           <div style={{ textAlign: 'right', marginRight: 20 }}>
-            {/* <Button type="default" style={{ marginRight: 16 }} onClick={() => {setEditModal(prev => ({ ...prev, visible: false }))}}>
-            Huỷ
-          </Button> */}
+         
             <Button type="primary" htmlType="submit">
               Lưu
             </Button>

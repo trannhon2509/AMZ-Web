@@ -14,7 +14,6 @@ function SidebarAdmin() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Map key to route
   const menuKeyToRoute = {
     productList: routePath.admin,
     productAdd: routePath.adminProductAdd,
@@ -25,22 +24,17 @@ function SidebarAdmin() {
     postEdit: routePath.adminPostEdit,
 
     eventList: routePath.adminEvent,
-    // eventAdd: routePath.adminEventAdd, // Nếu có
-    // eventEdit: routePath.adminEventEdit, // Nếu có
 
     config: routePath.adminConfig,
   }
 
-  // Map route to key
   const routeToMenuKey = Object.entries(menuKeyToRoute).reduce((acc, [key, path]) => {
     acc[path] = key
     return acc
   }, {})
 
-  // Lấy key hiện tại dựa vào pathname
   const currentKey = routeToMenuKey[location.pathname]
 
-  // Quản lý trạng thái openKeys
   const [openKeys, setOpenKeys] = useState(['sub1', 'sub2', 'sub3'])
 
   const handleMenuClick = ({ key }) => {

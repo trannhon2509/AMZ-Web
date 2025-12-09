@@ -1,34 +1,32 @@
-// src/pages/Home/VideoBanner.jsx
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { Card, Button, Tooltip } from "antd";
 import { SoundFilled, MutedOutlined } from "@ant-design/icons";
 import { useSelector } from "react-redux";
+import { selectHomeSettings } from "../../store/slices/settingsSlice";
 
 function getYouTubeId(url) {
+  if (!url) return null;
   const regex = /(?:youtube\.com.*(?:\?|&)v=|youtu\.be\/)([^&#]+)/;
   const match = url.match(regex);
   return match ? match[1] : null;
 }
 
 function VideoBanner() {
-  const home = useSelector(state =>
-    state.settings &&
-      Array.isArray(state.settings.homeSettings)
-      ? state.settings.homeSettings
-      : []
-  );
+  const home = useSelector(selectHomeSettings);
   const playerRef = useRef(null);
-  const [videoId,setVideoId] = useState(""); // replace with your VIDEO_ID
-  const [isMuted, setIsMuted] = useState(true); // start muted for autoplay
-  const [tooltipOpen, setTooltipOpen] = useState(true); // 👈 show at start
+  const [videoId, setVideoId] = useState("");
+  const [isMuted, setIsMuted] = useState(true);
+  const [tooltipOpen, setTooltipOpen] = useState(true);
+
+  const youtubeBannerUrl = useMemo(() => home?.[0]?.youtubeBanner || '', [home]);
 
   useEffect(() => {
-    // Hide tooltip after 5 seconds
-    setVideoId(getYouTubeId(home[0].youtubeBanner))
+    if (youtubeBannerUrl) {
+      setVideoId(getYouTubeId(youtubeBannerUrl));
+    }
     const timer = setTimeout(() => setTooltipOpen(false), 5000);
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [youtubeBannerUrl]);
 
   useEffect(() => {
     if (!window.YT) {
@@ -61,11 +59,11 @@ function VideoBanner() {
         events: {
           onReady: (event) => {
             event.target.mute();
-            event.target.playVideo(); // always starts
+            event.target.playVideo(); 
           },
           onStateChange: (event) => {
             if (event.data === window.YT.PlayerState.ENDED) {
-              event.target.playVideo(); // force infinite loop
+              event.target.playVideo(); 
             }
           },
         },
@@ -95,7 +93,6 @@ function VideoBanner() {
         styles={{ body: { padding: 0 } }}
       >
         <div className="relative">
-          {/* YouTube Video */}
           <div
             id="yt-player"
             className="
@@ -108,7 +105,6 @@ function VideoBanner() {
             "
           ></div>
 
-          {/* Floating Mute/Unmute Button */}
           <Tooltip title={isMuted ? "Nhấn để bật âm" : "Nhấn để tắt âm"}
             open={tooltipOpen}
             defaultOpen
@@ -117,8 +113,8 @@ function VideoBanner() {
               onClick={toggleMute}
               className="!absolute !bottom-4 !left-4 pointer-events-auto border-none"
               style={{
-                backgroundColor: "rgba(0,0,0,0.5)",     // normal
-                color: "#fff",                           // icon color
+                backgroundColor: "rgba(0,0,0,0.5)",    
+                color: "#fff",                           
                 border: "none",
               }}
               shape="circle"

@@ -46,7 +46,6 @@ const postTypeOptions = [
 ]
 
 function PostForm({ initialValues = {}, collectionOrigin = "postService", type = "Add", onFinish }) {
-  console.log("intiPost: ", initialValues.content)
   const [content, setContent] = useState('')
   const [collectionName, setCollectionName] = useState(collectionOrigin)
   const [titlePost, setTitlePost] = useState("")
@@ -64,7 +63,6 @@ function PostForm({ initialValues = {}, collectionOrigin = "postService", type =
     if (range) setSavedRange(range)
     setIsImageModalOpen(true)
   };
-  // Insert image when user clicks "Insert"
   const insertImage = () => {
     const editor = quillRef.current?.getEditor()
 
@@ -84,7 +82,6 @@ function PostForm({ initialValues = {}, collectionOrigin = "postService", type =
     setSavedRange(null)
   };
 
-  // Register custom handler on mount
   useEffect(() => {
     if (quillRef.current) {
       const quill = quillRef.current.getEditor();
@@ -95,9 +92,9 @@ function PostForm({ initialValues = {}, collectionOrigin = "postService", type =
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentTime(formatDateTime(new Date()));
-    }, 1000); // update every second
+    }, 1000); 
 
-    return () => clearInterval(interval); // cleanup when unmounted
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -144,7 +141,6 @@ function PostForm({ initialValues = {}, collectionOrigin = "postService", type =
       const id =  initialValues.id
 
       try {
-        console.log("Upda", collectionName, id)
         const docRef = doc(db, collectionName, id);
         await updateDoc(docRef, updatedData);
         message.success('📝 Đã cập nhật bài viết');
@@ -164,15 +160,12 @@ function PostForm({ initialValues = {}, collectionOrigin = "postService", type =
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: 24, gap: 16 }}>
 
-      {/* Top Actions */}
-
       <label style={{ fontWeight: 500 }}>Tên bài viết:</label>
       <Input value={titlePost} onChange={(e) => setTitlePost(e.target.value)} />
       <div style={{ marginTop: 16 }}>
         <b style={{ marginRight: 16 }}>Ngày viết:</b>
         {currentTime}
       </div>
-      {/* Post Type Selector */}
       <div>
         <label style={{ fontWeight: 500, marginRight: 10 }}>Chọn loại bài viết:</label>
         <Select
@@ -183,7 +176,6 @@ function PostForm({ initialValues = {}, collectionOrigin = "postService", type =
         />
       </div>
 
-      {/* Rich Text Editor */}
       <div style={{ flex: 1, minHeight: 0 }}>
         <label style={{ fontWeight: 500, display: 'block', marginBottom: 8 }}>Nội dung bài viết:</label>
         <ReactQuill

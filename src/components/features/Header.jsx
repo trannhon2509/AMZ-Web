@@ -12,6 +12,7 @@ import Fuse from 'fuse.js'
 import { PHONE_NUMBER } from '../../constants/phoneNumber'
 import { formatVNPhoneNumber } from '../../utils/format.utils'
 import { MAP_URL } from '../../constants/mapsUrl'
+import { CATEGORY_DISPLAY_NAMES, PRICE_RANGES, DEFAULT_BRANDS } from '../../constants'
 const { Text, Link } = Typography
 
 function Header() {
@@ -20,7 +21,6 @@ function Header() {
   const [options, setOptions] = useState([])
   const [searchValue, setSearchValue] = useState('')
 
-  // Khi searchValue thay đổi, lưu vào localStorage nếu khác rỗng, nếu rỗng thì xóa
   useEffect(() => {
     if (searchValue) {
       localStorage.setItem('searchValue', searchValue)
@@ -29,21 +29,18 @@ function Header() {
     }
   }, [searchValue])
 
-  // Khi component mount, lấy lại searchValue từ localStorage
   useEffect(() => {
     const saved = localStorage.getItem('searchValue')
     if (saved) setSearchValue(saved)
   }, [])
 
-  // const { searchProductsByName, getProductById, getRandomProducts } = useProductHelper()
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const location = useLocation()
   const home = useSelector(state => state.settings.homeSettings);
-  const allProductsState = useSelector((state) => state.products.allProducts);
-  const allProductsArray = Array.isArray(allProductsState) ? allProductsState : Object.values(allProductsState).flat();
+  const allProductsState = useSelector((state) => state.products.items);
+  const allProductsArray = Array.isArray(allProductsState) ? allProductsState : (allProductsState ? Object.values(allProductsState).flat() : []);
   const productSearchMapRef = useRef(new Map())
-  // Hàm xử lý khi người dùng nhập vào ô tìm kiếm
   const handleSearch = async (value) => {
     setSearchValue(value)
     if (!value) {
@@ -187,32 +184,31 @@ function Header() {
     ],
   }
 
-  // Thêm các item từ Sidebar
   const mainItems = [
     {
       icon: <img src={images['item11.png']} alt="" width={30} height={30} />,
-      label: "Tai nghe nhét tai cũ",
-      value: "Tai nghe nhét tai cũ",
+      label: CATEGORY_DISPLAY_NAMES.NHET_TAI,
+      value: CATEGORY_DISPLAY_NAMES.NHET_TAI,
     },
     {
       icon: <img src={images['item10.png']} alt="" width={30} height={30} />,
-      label: "Tai nghe chụp tai cũ",
-      value: "Tai nghe chụp tai cũ",
+      label: CATEGORY_DISPLAY_NAMES.CHUP_TAI,
+      value: CATEGORY_DISPLAY_NAMES.CHUP_TAI,
     },
     {
       icon: <img src={images['item9.png']} alt="" width={30} height={30} />,
-      label: "Loa di động cũ",
-      value: "Loa di động cũ",
+      label: CATEGORY_DISPLAY_NAMES.DI_DONG,
+      value: CATEGORY_DISPLAY_NAMES.DI_DONG,
     },
     {
       icon: <img src={images['item8.png']} alt="" width={30} height={30} />,
-      label: "Loa để bàn cũ",
-      value: "Loa để bàn cũ",
+      label: CATEGORY_DISPLAY_NAMES.DE_BAN,
+      value: CATEGORY_DISPLAY_NAMES.DE_BAN,
     },
     {
       icon: <img src={images['item7.png']} alt="" width={30} height={30} />,
-      label: "Loa karaoke cũ",
-      value: "Loa karaoke cũ",
+      label: CATEGORY_DISPLAY_NAMES.KARAOKE,
+      value: CATEGORY_DISPLAY_NAMES.KARAOKE,
     },
     {
       icon: <img src={images['item6.png']} alt="" width={30} height={30} />,
@@ -224,8 +220,8 @@ function Header() {
   const exploreItems = [
     {
       icon: <img src={images['item5.png']} alt="" width={30} height={30} />,
-      label: "Hàng newseal",
-      value: "Hàng newseal"
+      label: CATEGORY_DISPLAY_NAMES.NEWSEAL,
+      value: CATEGORY_DISPLAY_NAMES.NEWSEAL
     },
     {
       icon: <img src={images['item4.png']} alt="" width={30} height={30} />,
@@ -237,32 +233,8 @@ function Header() {
     },
   ]
 
-  // Dummy data for brands, priceRanges, and needs (replace with real data as needed)
-  const brands = [
-    'Acnos',
-    'Alpha Works',
-    'Anker',
-    'Bang & Olufsen',
-    'Baseus',
-    'Beats',
-    'Bose',
-    'Harman Kardon',
-    'JBL',
-    'Klipsch',
-    'Marshall',
-    'Others',
-    'Sennheiser',
-    'Skullcandy',
-    'Sony',
-    'Ultimate Ears'
-  ]
-  const priceRanges = [
-    { value: [0, 1000000], label: 'Dưới 1 triệu đồng' },
-    { value: [1000000, 2000000], label: 'Từ 1 triệu - 2 triệu' },
-    { value: [2000000, 3000000], label: 'Từ 2 triệu - 3 triệu' },
-    { value: [3000000, 5000000], label: 'Từ 3 triệu - 5 triệu' },
-    { value: [5000000, Infinity], label: 'Trên 5 triệu' },
-  ]
+  const brands = DEFAULT_BRANDS
+  const priceRanges = PRICE_RANGES.TAI_NGHE
   const needs = [
     { value: 'chongon', label: 'Chống ồn' },
     { value: 'xuyendam', label: 'Xuyên âm' },
@@ -300,7 +272,6 @@ function Header() {
               {"Zalo: " + formatVNPhoneNumber(PHONE_NUMBER.GENERAL)}
             </a>
           </Space>
-          {/* Đã bỏ phần từ khoá xu hướng trong drawer */}
           <div className="rounded-lg mb-4">
             <div className="font-semibold text-[16px] text-gray-700 mb-2 tracking-wide">
               Hàng cũ giá tốt - Sản phẩm chính
@@ -414,7 +385,7 @@ function Header() {
                 onChange={setSearchValue}
                 onSelect={handleSelect}
                 className="rounded-full bg-gray-50"
-                classNames={{ popup: { root: "w-full" } }} // <-- update here
+                classNames={{ popup: { root: "w-full" } }}
                 open={options.length > 0 && searchValue.length > 0}
               >
                 <Input
@@ -437,7 +408,7 @@ function Header() {
           <div className="mt-6 flex items-baseline">
             <h3 className='mb-2 text-[16px] text-[#D65312] font-medium'>Từ khoá xu hướng&nbsp;</h3>
             <span className="text-gray-500 text-xs flex gap-1">
-              {home[0]?.keywords && home[0].keywords.map((keyword, idx) => (
+              {home?.[0]?.keywords?.map((keyword, idx) => (
                 <a
                   key={`${keyword}-${idx}`}
                   className="hover:underline !text-black cursor-pointer mx-1 !text-[12px]"
@@ -452,7 +423,6 @@ function Header() {
             </span>
           </div>
         </Col>
-        {/* Contact: chỉ hiện trên md trở lên */}
         <Col xs={0} sm={0} md={0} lg={6} className="hidden lg:block">
           <div className='!mt-[-25px]  hidden lg:block'>
             <Space className="ml-4">
@@ -477,7 +447,6 @@ function Header() {
           </div>
         </Col>
       </Row>
-      {/* Drawer cho mobile */}
       <Drawer
         title="Menu"
         placement="left"

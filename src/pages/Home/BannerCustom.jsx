@@ -18,8 +18,6 @@ function BannerCustom() {
     ? home[0].bannerAllLink
     : bannerCutom;
 
-  // const isMobile = screens.xs;
-  // const isTablet = screens.md;
   const isDesktop = screens.lg;
 
 

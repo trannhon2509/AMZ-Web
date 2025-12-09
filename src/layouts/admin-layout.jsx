@@ -31,8 +31,6 @@ function getItem(label, key, icon, children) {
   };
 }
 
-// Tạo items động dựa trên trạng thái collapsed
-
 
 function AdminLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -152,7 +150,7 @@ function AdminLayout({ children }) {
     }
   }, [user, navigate]);
 
-  if (!user) return null; // Trả về null nếu không có user
+  if (!user) return null;
 
   return (
     <Layout style={{ height: '100vh', overflow: 'hidden' }}>
@@ -160,8 +158,8 @@ function AdminLayout({ children }) {
         collapsible
         collapsed={collapsed}
         onCollapse={setCollapsed}
-        width={260} // Chiều rộng khi mở rộng
-        collapsedWidth={80} // Chiều rộng khi thu gọn
+        width={260} 
+        collapsedWidth={80} 
         style={{
           background: '#fff',
           borderRight: '1px solid #f0f0f0',
@@ -200,7 +198,7 @@ function AdminLayout({ children }) {
           selectedKeys={[location.pathname]}
           mode="inline"
           items={createMenuItems(collapsed)}
-          defaultOpenKeys={collapsed ? [] : ['sub-product', 'sub-post']} // Không mở submenu khi collapsed
+          defaultOpenKeys={collapsed ? [] : ['sub-product', 'sub-post']} 
         />
       </Sider>
       <Layout style={{ marginLeft: collapsed ? 80 : 260, transition: 'margin-left 0.2s' }}>
@@ -222,7 +220,6 @@ function AdminLayout({ children }) {
           {user && (
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <Text style={{ marginRight: 12 }}>{user.email}</Text>
-              {/* <Avatar src="https://i.pravatar.cc/40" /> */}
               <Button type="link" onClick={handleLogout} style={{ marginLeft: 16 }}>
                 Đăng xuất
               </Button>

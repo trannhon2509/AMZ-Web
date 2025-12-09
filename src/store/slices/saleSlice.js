@@ -4,10 +4,8 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
-  // Thông tin sale hiện tại
   currentSale: null,
   
-  // Danh sách các chương trình sale
   items: [],
 };
 
@@ -47,7 +45,6 @@ const saleSlice = createSlice({
   },
 });
 
-// Selectors
 export const selectCurrentSale = (state) => state.sale.currentSale;
 export const selectSales = (state) => state.sale.items;
 export const selectSaleById = (id) => (state) => 

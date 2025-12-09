@@ -6,38 +6,29 @@ import FacebookIcon from '../../assets/ic-facebook.svg'
 import PhoneIcon from '../../assets/ic-phone.svg'
 import { PHONE_NUMBER } from '../../constants/phoneNumber'
 import { formatVNPhoneNumber } from '../../utils/format.utils'
+import { UI, SOCIAL_COLORS } from '../../constants'
 
-const BUTTON_STYLE = {
-  width: 70,
-  height: 70,
-  fontSize: 36,
+const createButtonStyle = (colors) => ({
+  width: UI.FLOAT_BUTTON.WIDTH,
+  height: UI.FLOAT_BUTTON.HEIGHT,
+  fontSize: UI.FLOAT_BUTTON.FONT_SIZE,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   transition: 'all 0.3s ease',
-  animation: 'pulse 2s infinite'
-}
+  animation: 'pulse 2s infinite',
+  backgroundColor: colors.bg,
+  borderColor: colors.bg,
+  boxShadow: `0 4px 15px ${colors.shadow}`,
+});
 
-const ZALO_BUTTON_STYLE = {
-  ...BUTTON_STYLE,
-  backgroundColor: '#0068FF',
-  borderColor: '#0068FF',
-  boxShadow: '0 4px 15px rgba(0, 104, 255, 0.3)'
-}
+const BUTTON_STYLES = {
+  zalo: createButtonStyle(SOCIAL_COLORS.ZALO),
+  facebook: createButtonStyle(SOCIAL_COLORS.FACEBOOK),
+  phone: createButtonStyle(SOCIAL_COLORS.PHONE),
+};
 
-const FACEBOOK_BUTTON_STYLE = {
-  ...BUTTON_STYLE,
-  backgroundColor: '#1877f2',
-  borderColor: '#1877f2',
-  boxShadow: '0 4px 15px rgba(24, 119, 242, 0.3)'
-}
-
-const PHONE_BUTTON_STYLE = {
-  ...BUTTON_STYLE,
-  backgroundColor: '#25D366',
-  borderColor: '#25D366',
-  boxShadow: '0 4px 15px rgba(37, 211, 102, 0.3)'
-}
+const TOOLTIP_TYPES = ['zalo', 'facebook', 'phone'];
 
 function FloatButtonPage() {
   const [visibleTooltips, setVisibleTooltips] = useState({
@@ -52,134 +43,87 @@ function FloatButtonPage() {
     phone: false
   })
 
-  // Tự động hiển thị tooltip mỗi 5 giây
   useEffect(() => {
     const interval = setInterval(() => {
-      const tooltips = ['zalo', 'facebook', 'phone']
-      const randomTooltip = tooltips[Math.floor(Math.random() * tooltips.length)]
+      const randomTooltip = TOOLTIP_TYPES[Math.floor(Math.random() * TOOLTIP_TYPES.length)]
 
-      setVisibleTooltips(prev => ({
-        ...prev,
-        [randomTooltip]: true
-      }))
+      setVisibleTooltips(prev => ({ ...prev, [randomTooltip]: true }))
 
-      // Ẩn tooltip sau 3 giây
       setTimeout(() => {
-        setVisibleTooltips(prev => ({
-          ...prev,
-          [randomTooltip]: false
-        }))
-      }, 3000)
-    }, 5000)
+        setVisibleTooltips(prev => ({ ...prev, [randomTooltip]: false }))
+      }, UI.TOOLTIP.HIDE_DELAY)
+    }, UI.TOOLTIP.SHOW_INTERVAL)
 
     return () => clearInterval(interval)
   }, [])
+
+  const handleHover = (type, isHovered) => {
+    setHoveredButton(prev => ({ ...prev, [type]: isHovered }))
+  }
+
+  const handleTooltipChange = (type, open) => {
+    if (!open) setVisibleTooltips(prev => ({ ...prev, [type]: false }))
+  }
 
   return (
     <>
       <FloatButton.Group shape="circle" style={{ right: 24, bottom: 24 }}>
         <FloatButton
           description={
-            <span style={{ fontWeight: 'bold', color: '#0068FF', fontSize: 14 }}>
-              {hoveredButton.zalo ? 'Liên hệ ngay' : <img src={ZaloIcon} alt="Zalo" style={{ width: 40, height: 40 }} />}
+            <span style={{ fontWeight: 'bold', color: SOCIAL_COLORS.ZALO.bg, fontSize: 14 }}>
+              {hoveredButton.zalo ? 'Liên hệ ngay' : <img src={ZaloIcon} alt="Zalo" style={{ width: UI.FLOAT_BUTTON.ICON_SIZE, height: UI.FLOAT_BUTTON.ICON_SIZE }} />}
             </span>
           }
-          style={ZALO_BUTTON_STYLE}
+          style={BUTTON_STYLES.zalo}
           tooltip={{
-            title: (
-              <div>
-                <div>
-                  {"Liên hệ ngay " + formatVNPhoneNumber(PHONE_NUMBER.GENERAL)}
-                </div>
-              </div>
-            ),
+            title: `Liên hệ ngay ${formatVNPhoneNumber(PHONE_NUMBER.GENERAL)}`,
             placement: 'left',
             open: visibleTooltips.zalo,
             color: 'transparent',
             classNames: 'custom-tooltip',
-            onOpenChange: (open) => {
-              if (!open) {
-                setVisibleTooltips(prev => ({ ...prev, zalo: false }))
-              }
-            }
+            onOpenChange: (open) => handleTooltipChange('zalo', open)
           }}
-          onClick={() => {
-            window.open('https://zalo.me/' + PHONE_NUMBER.GENERAL, '_blank')
-          }}
-          onMouseEnter={() => {
-            setHoveredButton(prev => ({ ...prev, zalo: true }))
-          }}
-          onMouseLeave={() => {
-            setHoveredButton(prev => ({ ...prev, zalo: false }))
-          }}
+          onClick={() => window.open(`https://zalo.me/${PHONE_NUMBER.GENERAL}`, '_blank')}
+          onMouseEnter={() => handleHover('zalo', true)}
+          onMouseLeave={() => handleHover('zalo', false)}
         />
         <FloatButton
           description={
-            <span style={{ fontWeight: 'bold', color: '#1877f2', fontSize: 14 }}>
-              {hoveredButton.facebook ? 'Liên hệ ngay' : <img src={FacebookIcon} alt="Facebook" style={{ width: 40, height: 40 }} />}
+            <span style={{ fontWeight: 'bold', color: SOCIAL_COLORS.FACEBOOK.bg, fontSize: 14 }}>
+              {hoveredButton.facebook ? 'Liên hệ ngay' : <img src={FacebookIcon} alt="Facebook" style={{ width: UI.FLOAT_BUTTON.ICON_SIZE, height: UI.FLOAT_BUTTON.ICON_SIZE }} />}
             </span>
           }
-          style={FACEBOOK_BUTTON_STYLE}
+          style={BUTTON_STYLES.facebook}
           tooltip={{
-            title: (
-              <div>
-                <div>Liên hệ ngay AMZ TECH</div>
-              </div>
-            ),
+            title: 'Liên hệ ngay AMZ TECH',
             placement: 'left',
             open: visibleTooltips.facebook,
             color: 'transparent',
             classNames: 'custom-tooltip',
-            onOpenChange: (open) => {
-              if (!open) {
-                setVisibleTooltips(prev => ({ ...prev, facebook: false }))
-              }
-            }
+            onOpenChange: (open) => handleTooltipChange('facebook', open)
           }}
-          onClick={() => {
-            window.open('https://www.facebook.com/amztechdn', '_blank')
-          }}
-          onMouseEnter={() => {
-            setHoveredButton(prev => ({ ...prev, facebook: true }))
-          }}
-          onMouseLeave={() => {
-            setHoveredButton(prev => ({ ...prev, facebook: false }))
-          }}
+          onClick={() => window.open('https://www.facebook.com/amztechdn', '_blank')}
+          onMouseEnter={() => handleHover('facebook', true)}
+          onMouseLeave={() => handleHover('facebook', false)}
         />
         <FloatButton
           description={
-            <span style={{ fontWeight: 'bold', color: '#25D366', fontSize: 14 }}>
-              {hoveredButton.phone ? 'Gọi ngay' : <img src={PhoneIcon} alt="Phone" style={{ width: 40, height: 40 }} />}
+            <span style={{ fontWeight: 'bold', color: SOCIAL_COLORS.PHONE.bg, fontSize: 14 }}>
+              {hoveredButton.phone ? 'Gọi ngay' : <img src={PhoneIcon} alt="Phone" style={{ width: UI.FLOAT_BUTTON.ICON_SIZE, height: UI.FLOAT_BUTTON.ICON_SIZE }} />}
             </span>
           }
-          style={PHONE_BUTTON_STYLE}
+          style={BUTTON_STYLES.phone}
           tooltip={{
-            title: (
-              <div>
-                <div>
-                  {"Gọi ngay " + formatVNPhoneNumber(PHONE_NUMBER.GENERAL)}
-                </div>
-              </div>
-            ),
+            title: `Gọi ngay ${formatVNPhoneNumber(PHONE_NUMBER.GENERAL)}`,
             placement: 'left',
             open: visibleTooltips.phone,
             color: 'transparent',
             classNames: 'custom-tooltip',
-            onOpenChange: (open) => {
-              if (!open) {
-                setVisibleTooltips(prev => ({ ...prev, phone: false }))
-              }
-            }
+            onOpenChange: (open) => handleTooltipChange('phone', open)
           }}
-          onMouseEnter={() => {
-            setHoveredButton(prev => ({ ...prev, phone: true }))
-          }}
-          onMouseLeave={() => {
-            setHoveredButton(prev => ({ ...prev, phone: false }))
-          }}
-          onClick={() => {
-            window.open('tel:' + PHONE_NUMBER.GENERAL)
-          }}
+          onClick={() => window.open(`tel:${PHONE_NUMBER.GENERAL}`)}
+          onMouseEnter={() => handleHover('phone', true)}
+          onMouseLeave={() => handleHover('phone', false)}
         />
       </FloatButton.Group>
     </>

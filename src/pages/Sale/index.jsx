@@ -11,6 +11,7 @@ import routePath from '../../constants/routePath'
 import moment from 'moment';
 import { useDispatch } from 'react-redux';
 import { setCurrentSale as setSale } from '../../store/slices/saleSlice';
+import { CAROUSEL_DIRECTIONS } from '../../constants';
 
 const CustomArrow = ({ className, style, onClick, direction }) => (
     <div
@@ -31,7 +32,7 @@ const CustomArrow = ({ className, style, onClick, direction }) => (
         }}
         onClick={onClick}
     >
-        {direction === 'prev' ? <LeftOutlined style={{ color: '#333' }} /> : <RightOutlined style={{ color: '#333' }} />}
+        {direction === CAROUSEL_DIRECTIONS.PREV ? <LeftOutlined style={{ color: '#333' }} /> : <RightOutlined style={{ color: '#333' }} />}
     </div>
 );
 
@@ -121,8 +122,6 @@ const CustomCarousel = ({ saleEvents, navigate, dispatch }) => {
     )
 }
 
-// Helper function to parse event data (kept for reference)
-
 function Sale() {
     const navigate = useNavigate();
     const [saleEvents, setEvents] = useState([]);
@@ -149,9 +148,9 @@ function Sale() {
             const end = moment(event.endDate, 'YYYY-MM-DD');
 
             if (start.isSameOrBefore(today) && end.isSameOrAfter(today)) {
-                current.push(event); // Event is happening today
+                current.push(event);
             } else if (start.isAfter(today)) {
-                next.push(event); // Event is upcoming
+                next.push(event);
             }
         });
 
@@ -168,7 +167,6 @@ function Sale() {
         <div>
             <div className="mb-4">
                 <nav className="flex items-center gap-2 text-sm">
-                    {/* Home icon */}
                     <span className="flex items-center gap-1 text-black border-2 p-2 rounded-full border-black hover:bg-gray-100 transition-all duration-300 cursor-pointer" onClick={() => navigate(routePath.home)}>
                         <svg width="18" height="18" fill="none" viewBox="0 0 24 24">
                             <path d="M3 10.75L12 4l9 6.75" stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -197,7 +195,6 @@ function Sale() {
                 <CustomCarousel saleEvents={nextSaleEvents} navigate={navigate}  dispatch={dispatch} ></CustomCarousel>
             </div>
 
-            {/* Hiển thị tất cả sự kiện bằng Carousel */}
 
         </div>
     )

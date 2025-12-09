@@ -1,13 +1,5 @@
-/**
- * Firebase Configuration
- * Khởi tạo và export các instance Firebase
- */
 import { initializeApp } from 'firebase/app';
-import { 
-  initializeFirestore, 
-  persistentLocalCache, 
-  persistentMultipleTabManager 
-} from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -20,17 +12,12 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Khởi tạo Firebase App
 const app = initializeApp(firebaseConfig);
 
-// Khởi tạo Auth
 export const auth = getAuth(app);
 
-// Khởi tạo Firestore với offline persistence
 export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({
-    tabManager: persistentMultipleTabManager(),
-  }),
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
 
 export default app;

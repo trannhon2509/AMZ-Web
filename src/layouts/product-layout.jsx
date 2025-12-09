@@ -10,7 +10,9 @@ import { useNavigate } from 'react-router-dom';
 import routePath from '../constants/routePath';
 import { Breadcrumb } from '../components/common';
 import { selectCategory } from '../store/slices/filtersSlice';
+import { selectAllProducts } from '../store/slices/productsSlice';
 import FloatButtonPage from '../components/features/FloatButtonPage';
+import { CATEGORY_DISPLAY_NAMES, PRICE_RANGES, DEFAULT_BRANDS, CAROUSEL_DIRECTIONS } from '../constants';
 
 const CustomArrow = ({ className, style, onClick, direction }) => (
   <div
@@ -31,35 +33,16 @@ const CustomArrow = ({ className, style, onClick, direction }) => (
     }}
     onClick={onClick}
   >
-    {direction === 'prev' ? <LeftOutlined style={{ color: '#333' }} /> : <RightOutlined style={{ color: '#333' }} />}
+    {direction === CAROUSEL_DIRECTIONS.PREV ? <LeftOutlined style={{ color: '#333' }} /> : <RightOutlined style={{ color: '#333' }} />}
   </div>
 );
 
 function ProductLayout({ children }) {
   const screens = Grid.useBreakpoint()
   const category = useSelector(selectCategory);
-  const allProductsState = useSelector((state) => state.products.allProducts);
-  const allProductsArray = Object.values(allProductsState).flat();
+  const allProductsArray = useSelector(selectAllProducts);
 
-  const defaultBrands = [
-    'Acnos',
-    'Alpha Works',
-    'Anker',
-    'Bang & Olufsen',
-    'Baseus',
-    'Beats',
-    'Bose',
-    'Harman Kardon',
-    'JBL',
-    'Klipsch',
-    'Marshall',
-    'Others',
-    'Sennheiser',
-    'Skullcandy',
-    'Sony',
-    'Ultimate Ears'
-  ]
-  const [brands, setBrands] = useState(defaultBrands)
+  const [brands, setBrands] = useState(DEFAULT_BRANDS)
 
   useEffect(() => {
     if (category) {
@@ -70,7 +53,7 @@ function ProductLayout({ children }) {
             .filter(Boolean)
         )
       )
-      setBrands(filteredBrands.length > 0 ? filteredBrands : defaultBrands)
+      setBrands(filteredBrands.length > 0 ? filteredBrands : DEFAULT_BRANDS)
 
     } else {
       setBrands(defaultBrands)
@@ -80,36 +63,15 @@ function ProductLayout({ children }) {
 
   const navigate = useNavigate()
 
-  const priceRange1M = [
-    { value: [0, 1000000], label: 'Dưới 1 triệu đồng' },
-    { value: [1000000, 2000000], label: 'Từ 1 triệu - 2 triệu' },
-    { value: [2000000, 3000000], label: 'Từ 2 triệu - 3 triệu' },
-    { value: [3000000, 5000000], label: 'Từ 3 triệu - 5 triệu' },
-    { value: [5000000, 7000000], label: 'Từ 5 triệu - 7 triệu' },
-    { value: [7000000, Infinity], label: 'Trên 7 triệu' }
-  ];
-  const priceRangeLoa = [
-    { value: [0, 5000000], label: 'Dưới 5 triệu' },
-    { value: [5000000, 10000000], label: '5 - 10 triệu' },
-    { value: [10000000, Infinity], label: 'Trên 10 triệu' }
-  ];
-  const priceRangeDefault = [
-    { value: [0, 1000000], label: 'Dưới 1 triệu đồng' },
-    { value: [1000000, 2000000], label: 'Từ 1 triệu - 2 triệu' },
-    { value: [2000000, 3000000], label: 'Từ 2 triệu - 3 triệu' },
-    { value: [3000000, 5000000], label: 'Từ 3 triệu - 5 triệu' },
-    { value: [5000000, Infinity], label: 'Trên 5 triệu' },
-  ];
-
   const getPriceRangesByCategory = () => {
     switch (category) {
-      case 'Loa di động cũ':
-      case 'Loa để bàn cũ':
-        return priceRange1M;
-      case 'Loa karaoke cũ':
-        return priceRangeLoa;
+      case CATEGORY_DISPLAY_NAMES.DI_DONG:
+      case CATEGORY_DISPLAY_NAMES.DE_BAN:
+        return PRICE_RANGES.TAI_NGHE;
+      case CATEGORY_DISPLAY_NAMES.KARAOKE:
+        return PRICE_RANGES.LOA;
       default:
-        return priceRangeDefault;
+        return PRICE_RANGES.TAI_NGHE;
     }
   };
 

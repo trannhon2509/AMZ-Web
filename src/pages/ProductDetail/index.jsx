@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import routePath from '../../constants/routePath'
 import { Breadcrumb as Breadcum } from '../../components/common'
 import { setCategory, resetFilter } from '../../store/slices/filtersSlice'
+import { selectAllProducts } from '../../store/slices/productsSlice'
 import { ProductCard } from '../../components/product'
 import { stringToTableInfo as parseStringToTableInfo } from '../../utils/tableInfo.utils'
 import { doc, getDoc } from 'firebase/firestore';
@@ -32,20 +33,18 @@ const getRelatedProducts = (targetProduct, allProducts, limit = 4) => {
 };
 
 function ProductDetail() {
-  const { search } = useLocation(); // get the query string like ?id=123&collection=abc
+  const { search } = useLocation();
   const queryParams = new URLSearchParams(search);
   const id = queryParams.get("id");
   const [product, setProduct] = useState({});
   const [selectedImage, setSelectedImage] = useState(0)
   const [isProduct, setIsProduct] = useState(true)
   const [currentPost, setCurrentPost] = useState("")
-  // const [youtubeVideoId, setYoutubeVideoId] = useState("")
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const { md } = Grid.useBreakpoint()
   const isSmall = !md
-  const allProductsState = useSelector((state) => state.products.allProducts);
-  const allProductsArray = Object.values(allProductsState).flat();
+  const allProductsArray = useSelector(selectAllProducts);
   const [youtubeTitle, setYoutubeTitle] = useState('')
   const relatedProducts = getRelatedProducts(product, allProductsArray)
   const [selectedOptions, setSelectedOptions] = useState({
@@ -63,13 +62,13 @@ function ProductDetail() {
     if (!el) return;
     const { scrollLeft, scrollWidth, clientWidth } = el;
     setCanLeft(scrollLeft > 0);
-    setCanRight(scrollLeft + clientWidth < scrollWidth - 1); // -1 for float errs
+    setCanRight(scrollLeft + clientWidth < scrollWidth - 1); 
   };
 
   const scrollByAmount = (dir) => {
     const el = scrollRef.current;
     if (!el) return;
-    const amount = el.clientWidth * 0.8; // scroll ~80% of visible area
+    const amount = el.clientWidth * 0.8;
     el.scrollBy({ left: dir * amount, behavior: "smooth" });
   };
 
@@ -80,13 +79,11 @@ function ProductDetail() {
     const onResize = () => checkArrows();
     const ro = new ResizeObserver(onResize);
     ro.observe(el);
-    // also re-check when images change
     return () => ro.disconnect();
   }, [loading]);
 
   const itemSize = 120;
 
-   // --- SỬA ĐỔI DỮ LIỆU ĐẦU VÀO CHO PHÙ HỢP ---
   const [productName, setProductName] = useState("");
   const [images, setImages] = useState([]);
   const [productColor, setProductColor] = useState([]);
@@ -200,7 +197,6 @@ function ProductDetail() {
 
     setCondition(product.condition || "");
 
-    // 🔹 YouTube
     const url = product.youtubeUrl || "https://www.youtube.com/watch?v=hwsKMrkCalE";
     setVideoUrl(url);
     setYtbVideoId(extractYoutubeVideoId(url));
@@ -321,38 +317,8 @@ function ProductDetail() {
               </ul>
             </div>
           </div>
-          {/* <div className="flex gap-2 mb-4">
-            {loading
-              ? Array(3)
-                .fill(0)
-                .map((_, idx) => (
-                  <Skeleton.Image
-                    key={idx}
-                    style={{ width: 60, height: 60 }}
-                    active
-                  />
-                ))
-              : Array.isArray(images) &&
-              images.length > 1 &&
-              images.map((img, idx) => (
-                <div
-                  key={idx}
-                  onClick={() => setSelectedImage(idx)}
-                  className={`border ${selectedImage === idx
-                    ? 'border-orange-500'
-                    : 'border-gray-300'
-                    } rounded-md p-0.5 cursor-pointer w-30 h-30 bg-white flex items-center justify-center box-border transition-all duration-200 hover:shadow-lg hover:scale-105`}
-                >
-                  <img
-                    src={img}
-                    alt={`thumb-${idx}`}
-                    className="w-full h-full object-cover rounded transition-all duration-200 hover:brightness-110"
-                  />
-                </div>
-              ))}
-          </div> */}
+      
           <div className="relative">
-            {/* Scrollable thumbnails */}
             <div
               ref={scrollRef}
               onScroll={checkArrows}
@@ -401,7 +367,6 @@ function ProductDetail() {
                 ))}
             </div>
 
-            {/* Left Button (overlay) */}
             {canLeft && (
               <button
                 type="button"
@@ -412,7 +377,6 @@ function ProductDetail() {
               </button>
             )}
 
-            {/* Right Button (overlay) */}
             {canRight && (
               <button
                 type="button"
@@ -455,7 +419,6 @@ function ProductDetail() {
             </span>
           </div>
 
-          {/* Color Options */}
           <div className="mb-3">
             <div className="font-semibold mb-1">Màu sắc</div>
             <div className="flex gap-2">
@@ -515,7 +478,6 @@ function ProductDetail() {
             </div>
           </div>
 
-          {/* Stock Info */}
           <div className="mb-3">
             <div className="font-semibold mb-1">Chi nhánh mua hàng</div>
             <div className="flex gap-4">
@@ -546,7 +508,7 @@ function ProductDetail() {
                         {"Zalo: " + formatVNPhoneNumber(PHONE_NUMBER.HA_NOI)}
                       </div>
                     </div>
-                    <btn
+                    <div
                       className={`rounded-lg p-2 text-center cursor-pointer ${selectedOptions.branch === 'ĐÀ NẴNG'
                         ? 'bg-orange-500 text-white border'
                         : 'border border-[#999999] bg-white'
@@ -559,7 +521,7 @@ function ProductDetail() {
                       <div className="font-semibold">
                         {"Zalo: " + formatVNPhoneNumber(PHONE_NUMBER.DA_NANG)}
                       </div>
-                    </btn>
+                    </div>
                   </>
                 )}
             </div>
@@ -666,7 +628,7 @@ function ProductDetail() {
                           <td
                             style={{
                               fontWeight: 'bold',
-                              padding: '6px 10px', // giảm padding
+                              padding: '6px 10px', 
                               border: 'none',
                               fontSize: 16
                             }}
@@ -692,14 +654,11 @@ function ProductDetail() {
             )}
           </div>
 
-          {/* Hiển thị video YouTube */}
           {product.youtubeUrl && (
             <div className="mt-6 flex justify-center">
               <div className="bg-white rounded-lg shadow-lg flex flex-col items-center p-4 gap-4 w-full max-w-[560px] mx-auto">
-                {/* Tiêu đề nằm trên và dọc toàn bộ card */}
                 <span className="text-2xl font-semibold text-orange-500 block mb-2 w-full">Video đánh giá sản phẩm</span>
                 <div className="flex flex-col md:flex-row items-center w-full gap-4">
-                  {/* Video bên trái */}
                   <div style={{ width: 220, minWidth: 200, maxWidth: 220 }}>
                     <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
                       <iframe
@@ -715,7 +674,6 @@ function ProductDetail() {
                       />
                     </div>
                   </div>
-                  {/* Chữ bên phải */}
                   <div className="flex-1 flex h-full mt-4 md:mt-0">
                     <span className="text-xl font-semibold">{youtubeTitle.length > 100 ? youtubeTitle.slice(0, 100) + '...' : youtubeTitle}</span>
                   </div>

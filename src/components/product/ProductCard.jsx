@@ -1,27 +1,17 @@
-/**
- * ProductCard Component - Card hiển thị sản phẩm
- */
+
 import { useMemo, memo } from 'react';
 import { Card, Tag, Grid } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { COLOR_MAP } from '../../constants';
+import { getColorHex } from '../../constants';
 import { formatCurrency } from '../../utils';
 import { PHONE_NUMBER } from '../../constants/phoneNumber';
 import routePath from '../../constants/routePath';
 import BestSellerIcon from '../../assets/ic-bestseller.png';
 
-// Parse images string to array
 const parseImages = (images) => {
   if (!images) return [];
   if (Array.isArray(images)) return images;
   return images.split(';;').filter(Boolean);
-};
-
-// Get color hex value
-const getColorHex = (colorName) => {
-  if (!colorName) return '#ccc';
-  const normalized = colorName.toLowerCase().trim();
-  return COLOR_MAP[normalized] || '#ccc';
 };
 
 function ProductCard({ product }) {
@@ -29,7 +19,6 @@ function ProductCard({ product }) {
   const screens = Grid.useBreakpoint();
   const isSmall = !screens.sm;
 
-  // Memoize parsed data
   const { images, colors, displayPrice, originalPrice } = useMemo(() => {
     const imgs = parseImages(product.images);
     const clrs = Array.isArray(product.colors) ? product.colors : [product.colors].filter(Boolean);
@@ -82,7 +71,6 @@ function ProductCard({ product }) {
       }}
       cover={
         <div className="relative w-full" style={{ height: imageHeight }}>
-          {/* Tags overlay */}
           <div className="absolute top-0 left-0 right-0 z-10 flex justify-between p-3">
             {salePercent > 0 && (
               <Tag
@@ -112,7 +100,6 @@ function ProductCard({ product }) {
             </Tag>
           </div>
 
-          {/* Product Image */}
           {images.length > 0 ? (
             <img
               alt={product.name}
@@ -126,7 +113,6 @@ function ProductCard({ product }) {
             </div>
           )}
 
-          {/* Best Seller Badge */}
           {isBestSeller && (
             <img
               src={BestSellerIcon}
@@ -139,7 +125,6 @@ function ProductCard({ product }) {
     >
       <div className="flex flex-col justify-end h-full">
         <div className="flex justify-between gap-1">
-          {/* Product Info */}
           <div className="flex-1">
             <div className="be-vietnam-pro-medium text-sm sm:text-base mb-1 flex items-center gap-1">
               {isBestSeller && <span>🔥</span>}
@@ -163,7 +148,6 @@ function ProductCard({ product }) {
             </button>
           </div>
 
-          {/* Color Dots */}
           <ColorDots colors={colors} />
         </div>
       </div>
@@ -171,7 +155,6 @@ function ProductCard({ product }) {
   );
 }
 
-// Separate ColorDots component for better organization
 const ColorDots = memo(function ColorDots({ colors }) {
   if (!colors.length) return null;
   
@@ -195,7 +178,6 @@ const ColorDots = memo(function ColorDots({ colors }) {
         )}
       </div>
 
-      {/* Hover popup showing all colors */}
       {remainingCount > 0 && (
         <div className="absolute bottom-full right-0 mb-2 bg-white rounded-lg shadow-xl p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col gap-1 items-center border border-gray-200 min-w-[60px] z-50">
           {colors.map((color) => (

@@ -3,32 +3,33 @@ import { useDispatch } from "react-redux";
 import { setCategory } from "../../store/slices/filtersSlice";
 import { useNavigate } from "react-router-dom";
 import routePath from "../../constants/routePath";
+import { CATEGORY_DISPLAY_NAMES } from '../../constants';
 
 const mainItems = [
   {
     icon: <img src={images['item11.png']} alt="" width={30} height={30} />,
-    label: "Tai nghe nhét tai cũ",
-    value: "Tai nghe nhét tai cũ",
+    label: CATEGORY_DISPLAY_NAMES.NHET_TAI,
+    value: CATEGORY_DISPLAY_NAMES.NHET_TAI,
   },
   {
     icon: <img src={images['item10.png']} alt="" width={30} height={30} />,
-    label: "Tai nghe chụp tai cũ",
-    value: "Tai nghe chụp tai cũ",
+    label: CATEGORY_DISPLAY_NAMES.CHUP_TAI,
+    value: CATEGORY_DISPLAY_NAMES.CHUP_TAI,
   },
   {
     icon: <img src={images['item9.png']} alt="" width={30} height={30} />,
-    label: "Loa di động cũ",
-    value: "Loa di động cũ",
+    label: CATEGORY_DISPLAY_NAMES.DI_DONG,
+    value: CATEGORY_DISPLAY_NAMES.DI_DONG,
   },
   {
     icon: <img src={images['item8.png']} alt="" width={30} height={30} />,
-    label: "Loa để bàn cũ",
-    value: "Loa để bàn cũ",
+    label: CATEGORY_DISPLAY_NAMES.DE_BAN,
+    value: CATEGORY_DISPLAY_NAMES.DE_BAN,
   },
   {
     icon: <img src={images['item7.png']} alt="" width={30} height={30} />,
-    label: "Loa karaoke cũ",
-    value: "Loa karaoke cũ",
+    label: CATEGORY_DISPLAY_NAMES.KARAOKE,
+    value: CATEGORY_DISPLAY_NAMES.KARAOKE,
   },
   {
     icon: <img src={images['item6.png']} alt="" width={30} height={30} />,
@@ -40,8 +41,8 @@ const mainItems = [
 const exploreItems = [
   {
     icon: <img src={images['item5.png']} alt="" width={30} height={30} />,
-    label: "Hàng newseal",
-    value: "Hàng newseal"
+    label: CATEGORY_DISPLAY_NAMES.NEWSEAL,
+    value: CATEGORY_DISPLAY_NAMES.NEWSEAL
   },
   {
     icon: <img src={images['item4.png']} alt="" width={30} height={30} />,

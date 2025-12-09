@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
 import CountSale from './CountSale';
@@ -11,6 +11,7 @@ import { ProductGrid } from '../../components/product';
 import iconPopular from '../../assets/iconPopular.png';
 import fireIcon from '../../assets/fire.png';
 
+import { GROUP_KEYS, FILTER_LABELS } from '../../constants';
 import {
   selectFilteredBestSellers,
   selectFilteredOnSale,
@@ -18,70 +19,54 @@ import {
   selectOnSaleFilter,
   setBestSellerFilter,
   setOnSaleFilter,
-  setAllProducts,
 } from '../../store/slices/productsSlice';
-import { 
-  getAllTaiNgheNhetTai, 
-  getAllLoaDeBan, 
-  getAllLoaKaraoke, 
-  getAllNewSealTaiNghe, 
-  getAllTaiNgheChupTai, 
-  getAllLoaDiDong 
-} from '../../utils/product.firestore';
-import { parseAllRawProducts } from '../../utils/product.utils';
-import { useHomeSettingService } from '../../services/settings.service';
+import { selectHomeSettings } from '../../store/slices/settingsSlice';
 
 function Home() {
   const dispatch = useDispatch();
-  const { getHomeSettingsWithStore } = useHomeSettingService();
   
-  const home = useSelector((state) => state.settings.homeSettings);
+  const homeSettings = useSelector(selectHomeSettings);
   const bestSellers = useSelector(selectFilteredBestSellers);
   const onSaleProducts = useSelector(selectFilteredOnSale);
   const bestSellerFilter = useSelector(selectBestSellerFilter);
   const onSaleFilter = useSelector(selectOnSaleFilter);
-  
-  const hasLoaded = React.useRef(false);
 
-  useEffect(() => {
-    if (hasLoaded.current) return;
-    hasLoaded.current = true;
+  const bestSellerButtons = [
+    {
+      label: FILTER_LABELS.TOP_TAI_NGHE,
+      type: 'primary',
+      className: '!font-semibold !bg-[#D65312]',
+      onClick: () => dispatch(setBestSellerFilter(GROUP_KEYS.TAI_NGHE)),
+      category: GROUP_KEYS.TAI_NGHE,
+    },
+    {
+      label: FILTER_LABELS.TOP_LOA,
+      className: '!font-semibold',
+      onClick: () => dispatch(setBestSellerFilter(GROUP_KEYS.LOA)),
+      category: GROUP_KEYS.LOA,
+    },
+  ];
 
-    const collections = new Array(6).fill(null);
-    let loadedCount = 0;
-
-    const onAllLoaded = () => {
-      const allRaw = collections.flat();
-      dispatch(setAllProducts(parseAllRawProducts(allRaw)));
-    };
-
-    const createHandler = (index) => (data) => {
-      collections[index] = data || [];
-      loadedCount++;
-      if (loadedCount === 6) onAllLoaded();
-    };
-
-    const unsubscribes = [
-      getAllTaiNgheNhetTai(createHandler(0)),
-      getAllLoaDeBan(createHandler(1)),
-      getAllLoaKaraoke(createHandler(2)),
-      getAllNewSealTaiNghe(createHandler(3)),
-      getAllTaiNgheChupTai(createHandler(4)),
-      getAllLoaDiDong(createHandler(5)),
-    ];
-
-    return () => unsubscribes.forEach((unsub) => unsub?.());
-  }, [dispatch]);
-
-  useEffect(() => {
-    getHomeSettingsWithStore();
-    console.log('Fetching home settings');
-  }, [getHomeSettingsWithStore]);
+  const onSaleButtons = [
+    {
+      label: FILTER_LABELS.TAI_NGHE_SALE,
+      type: 'primary',
+      className: '!font-semibold !bg-[#D65312]',
+      onClick: () => dispatch(setOnSaleFilter(GROUP_KEYS.TAI_NGHE)),
+      category: GROUP_KEYS.TAI_NGHE,
+    },
+    {
+      label: FILTER_LABELS.LOA_SALE,
+      className: '!font-semibold',
+      onClick: () => dispatch(setOnSaleFilter(GROUP_KEYS.LOA)),
+      category: GROUP_KEYS.LOA,
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-6">
       <VideoBanner />
-      <CountSale endDate={home?.endDate} content={home?.content} />
+      <CountSale endDate={homeSettings?.[0]?.endDate} content={homeSettings?.[0]?.content} />
       <BannerCustom />
       <ProductGrid
         title={
@@ -90,25 +75,11 @@ function Home() {
             <img width={34} height={24} src={iconPopular} alt="" />
           </span>
         }
-        buttons={[
-          {
-            label: 'Top tai nghe',
-            type: 'primary',
-            className: '!font-semibold !bg-[#D65312]',
-            onClick: () => dispatch(setBestSellerFilter('Tai nghe')),
-            category: 'Tai nghe',
-          },
-          {
-            label: 'Top loa',
-            className: '!font-semibold',
-            onClick: () => dispatch(setBestSellerFilter('Loa')),
-            category: 'Loa',
-          },
-        ]}
+        buttons={bestSellerButtons}
         products={bestSellers}
         banners={[
-          { index: 0, image: home?.[0]?.topSellingImage1 || '' },
-          { index: 6, image: home?.[0]?.topSellingImage2 || '' },
+          { index: 0, image: homeSettings?.[0]?.topSellingImage1 || '' },
+          { index: 6, image: homeSettings?.[0]?.topSellingImage2 || '' },
         ]}
         activeCategory={bestSellerFilter}
       />
@@ -120,25 +91,11 @@ function Home() {
             <img width={34} height={24} src={fireIcon} alt="" />
           </span>
         }
-        buttons={[
-          {
-            label: 'Tai nghe đang sale',
-            type: 'primary',
-            className: '!font-semibold !bg-[#D65312]',
-            onClick: () => dispatch(setOnSaleFilter('Tai nghe')),
-            category: 'Tai nghe',
-          },
-          {
-            label: 'Loa đang sale',
-            className: '!font-semibold',
-            onClick: () => dispatch(setOnSaleFilter('Loa')),
-            category: 'Loa',
-          },
-        ]}
+        buttons={onSaleButtons}
         products={onSaleProducts}
         banners={[
-          { index: 0, image: home?.[0]?.hotDealImage1 || '' },
-          { index: 6, image: home?.[0]?.hotDealImage1 || '' },
+          { index: 0, image: homeSettings?.[0]?.hotDealImage1 || '' },
+          { index: 6, image: homeSettings?.[0]?.hotDealImage1 || '' },
         ]}
         activeCategory={onSaleFilter}
       />

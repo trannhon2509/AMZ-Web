@@ -34,7 +34,6 @@ function CountSale() {
 
 
   useEffect(() => {
-    // Điều chỉnh cỡ chữ theo devicePixelRatio
     if (window.devicePixelRatio === 1.5) {
       setZaloFontSize('16px');
     } else {

@@ -1,20 +1,16 @@
-import { COLLECTION_TO_CATEGORY, CATEGORY_TO_COLLECTION } from '../constants';
+import { 
+  COLLECTION_TO_CATEGORY, 
+  CATEGORY_TO_COLLECTION,
+  PRODUCT_FIELDS,
+  FIREBASE_COLLECTIONS,
+  CATEGORY_DISPLAY_NAMES,
+  FILTER_VALUES,
+  BESTSELLER_VALUES,
+  PRODUCT_STATUS,
+  PRODUCT_DEFAULTS,
+} from '../constants';
 
-const PRODUCT_FIELDS = [
-  'id', 'collection', 'document', 'brand', 'name', 'color',
-  'priceForSale', 'priceDefault', 'salePercent', 'isBestSeller',
-  'condition', 'images', 'description', 'features', 'tableInfo',
-  'youtubeUrl', 'post', 'category',
-];
-
-const CATEGORY_MAP = {
-  '01-nhet-tai-cu': 'Tai nghe nhét tai cũ',
-  '05-loa-karaoke': 'Loa karaoke cũ',
-  '04-de-ban-cu': 'Loa để bàn cũ',
-  '06-hang-newseal': 'Hàng newseal',
-  '02-chup-tai-cu': 'Tai nghe chụp tai cũ',
-  '03-di-dong-cu': 'Loa di động cũ',
-};
+export { PRODUCT_FIELDS } from '../constants';
 
 export const parseProductFromArray = (data) => {
   const product = {};
@@ -39,7 +35,7 @@ export const productToPipeString = (product, code, page) => {
     product.priceForSale || 'null',
     product.priceDefault || 'null',
     product.salePercent || 'null',
-    product.isBestSeller ? '1' : '0',
+    product.isBestSeller ? BESTSELLER_VALUES.YES : BESTSELLER_VALUES.NO,
     Array.isArray(product.condition) ? product.condition[0] : (product.condition || 'null'),
     Array.isArray(product.images) ? transformGoogleDriveUrls(product.images).join(';;') : 'null',
     product.description || 'null',
@@ -55,10 +51,10 @@ export const pipeStringToProduct = (fields, code) => ({
   brand: fields[0] || '',
   name: fields[1] || '',
   colors: fields[2] ? [fields[2]] : [],
-  priceForSale: Number(fields[3]) || 0,
-  priceDefault: Number(fields[4]) || 0,
-  salePercent: Number(fields[5]) || 0,
-  isBestSeller: fields[6] === '1',
+  priceForSale: Number(fields[3]) || PRODUCT_DEFAULTS.PRICE,
+  priceDefault: Number(fields[4]) || PRODUCT_DEFAULTS.PRICE,
+  salePercent: Number(fields[5]) || PRODUCT_DEFAULTS.SALE_PERCENT,
+  isBestSeller: fields[6] === BESTSELLER_VALUES.YES,
   condition: fields[7] ? [fields[7]] : [],
   images: fields[8] ? fields[8].split(';;') : [],
   description: fields[9] || '',
@@ -112,12 +108,12 @@ export const getProductsByCollection = (allProducts, collection) => {
   return allProducts.filter(p => p.collection === collection);
 };
 
-export const getAllTaiNgheNhetTai = (allProducts) => getProductsByCollection(allProducts, '01-nhet-tai-cu');
-export const getAllTaiNgheChupTai = (allProducts) => getProductsByCollection(allProducts, '02-chup-tai-cu');
-export const getAllLoaDiDong = (allProducts) => getProductsByCollection(allProducts, '03-di-dong-cu');
-export const getAllLoaDeBan = (allProducts) => getProductsByCollection(allProducts, '04-de-ban-cu');
-export const getAllLoaKaraoke = (allProducts) => getProductsByCollection(allProducts, '05-loa-karaoke');
-export const getAllNewSealTaiNghe = (allProducts) => getProductsByCollection(allProducts, '06-hang-newseal');
+export const getAllTaiNgheNhetTai = (allProducts) => getProductsByCollection(allProducts, FIREBASE_COLLECTIONS.NHET_TAI);
+export const getAllTaiNgheChupTai = (allProducts) => getProductsByCollection(allProducts, FIREBASE_COLLECTIONS.CHUP_TAI);
+export const getAllLoaDiDong = (allProducts) => getProductsByCollection(allProducts, FIREBASE_COLLECTIONS.DI_DONG);
+export const getAllLoaDeBan = (allProducts) => getProductsByCollection(allProducts, FIREBASE_COLLECTIONS.DE_BAN);
+export const getAllLoaKaraoke = (allProducts) => getProductsByCollection(allProducts, FIREBASE_COLLECTIONS.KARAOKE);
+export const getAllNewSealTaiNghe = (allProducts) => getProductsByCollection(allProducts, FIREBASE_COLLECTIONS.NEWSEAL);
 
 export const parseRawProductData = (value) => {
   if (!value || typeof value !== 'string') return null;
@@ -127,18 +123,18 @@ export const parseRawProductData = (value) => {
     features, tableInfo, videoUrl
   ] = value.split('|');
 
-  const category = CATEGORY_MAP[code] || 'Loa di động cũ';
+  const category = COLLECTION_TO_CATEGORY[code] || CATEGORY_DISPLAY_NAMES.DI_DONG;
 
   return {
     name: name || '',
-    status: 'active',
-    isBestSeller: isBestSeller || '0',
+    status: PRODUCT_STATUS.ACTIVE,
+    isBestSeller: isBestSeller || BESTSELLER_VALUES.NO,
     colors: color ? color.split(',') : [],
     condition: condition ? [condition] : [],
-    priceDefault: Number(priceDefault) || 0,
-    priceForSale: Number(priceForSale) || 0,
-    salePercent: Number(salePercent) || 0,
-    inventories: 0,
+    priceDefault: Number(priceDefault) || PRODUCT_DEFAULTS.PRICE,
+    priceForSale: Number(priceForSale) || PRODUCT_DEFAULTS.PRICE,
+    salePercent: Number(salePercent) || PRODUCT_DEFAULTS.SALE_PERCENT,
+    inventories: PRODUCT_DEFAULTS.INVENTORY,
     brand: brand || '',
     category,
     tags: '',
@@ -156,7 +152,7 @@ export const parseAllRawProducts = (rawItems) => {
   const products = [];
   rawItems.forEach(item => {
     Object.entries(item).forEach(([id, value]) => {
-      if (id === 'id') return;
+      if (id === FILTER_VALUES.RESERVED_ID) return;
       const product = parseRawProductData(value);
       if (product) {
         product.id = `${item.id}-${id}`;

@@ -42,7 +42,7 @@ function Footer() {
                                     to={routePath.policyPurchase}
                                     onClick={() => dispatch(setCategory("Chính sách mua hàng"))}
                                     style={{
-                                        color: "#4B5563", // gray-600
+                                        color: "#4B5563",
                                         textDecoration: "none",
                                     }}
                                     onMouseEnter={(e) => (e.currentTarget.style.color = "#000")}

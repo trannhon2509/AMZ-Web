@@ -2,20 +2,19 @@ import React from 'react'
 import { Form, Input, Button, message } from 'antd'
 import { useDispatch } from 'react-redux'
 import { login } from '../../store/slices/authSlice'
-import { useNavigate } from 'react-router-dom' // Thêm dòng này
+import { useNavigate } from 'react-router-dom'
 
 function Login() {
   const dispatch = useDispatch()
-  const navigate = useNavigate() // Thêm dòng này
+  const navigate = useNavigate()
 
   const onFinish = async (values) => {
     try {
       await dispatch(login(values.email, values.password))
-      navigate('/admin') // Chuyển hướng sau khi login thành công
+      navigate('/admin') 
     // eslint-disable-next-line no-unused-vars
     } catch (error) {
-      message.error('Đăng nhập không thành công!') // Hiển thị thông báo lỗi
-      // Xử lý lỗi nếu cần
+      message.error('Đăng nhập không thành công!') 
     }
   }
 

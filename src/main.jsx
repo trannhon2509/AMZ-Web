@@ -12,6 +12,3 @@ createRoot(document.getElementById('root')).render(
     </PersistGate>
   </Provider>
 );
-
-// Uncomment to enable auth state listener
-// store.dispatch(listenToAuthChanges());

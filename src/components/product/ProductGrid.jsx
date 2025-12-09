@@ -1,19 +1,13 @@
-/**
- * ProductGrid Component - Grid hiển thị danh sách sản phẩm
- */
 import { useState, useMemo, memo } from 'react';
 import { Row, Col, Button, Grid } from 'antd';
 import ProductCard from './ProductCard';
 import routePath from '../../constants/routePath';
+import { UI } from '../../constants';
 
 const { useBreakpoint } = Grid;
 
-// Default config
-const DEFAULT_VISIBLE_COUNT = 8;
-const PRODUCT_PAGE_VISIBLE_COUNT = 9;
-const INCREMENT = 18;
+const { DEFAULT_VISIBLE, PRODUCT_PAGE_VISIBLE, INCREMENT } = UI.GRID;
 
-// Banner Column Component
 const BannerCol = memo(function BannerCol({ image }) {
   return (
     <Col xs={24} sm={24} md={24} lg={16}>
@@ -41,12 +35,11 @@ function ProductGrid({
   const isNewSealPage = window.location.pathname.includes(routePath.newSeal);
   
   const initialCount = isProductPage || isNewSealPage 
-    ? PRODUCT_PAGE_VISIBLE_COUNT 
-    : DEFAULT_VISIBLE_COUNT;
+    ? PRODUCT_PAGE_VISIBLE 
+    : DEFAULT_VISIBLE;
     
   const [visibleCount, setVisibleCount] = useState(initialCount);
 
-  // Build grid items with banners interspersed
   const gridItems = useMemo(() => {
     const visibleProducts = products.slice(0, visibleCount);
     const items = [];
@@ -87,14 +80,12 @@ function ProductGrid({
   const hasMore = visibleCount < products.length;
   const showHeader = title || buttons.length > 0;
 
-  // Responsive padding classes
   const containerClass = screens.lg 
     ? 'p-5 bg-white rounded-lg shadow-md'
     : 'p-0 rounded-lg shadow-md';
 
   return (
     <div className={containerClass}>
-      {/* Header with title and buttons */}
       {showHeader && (
         <div className="flex justify-between items-center mb-4">
           {title && screens.lg && (
@@ -123,14 +114,12 @@ function ProductGrid({
         </div>
       )}
 
-      {/* Product Grid */}
       <Row 
         gutter={[16, 16]} 
         className="flex flex-wrap rounded-lg bg-gray-50"
       >
         {gridItems}
 
-        {/* Load More Button */}
         {hasMore && (
           <Col span={24} className="flex justify-center mt-4 py-4">
             <Button

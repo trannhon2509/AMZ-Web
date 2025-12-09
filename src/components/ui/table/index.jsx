@@ -3,7 +3,7 @@ import { Table, Input, Button, Space, Modal, Select, Row, Col, InputNumber, Date
 import { SearchOutlined, FilterOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 
-function CTable({ dataSource, columns, action = {} }) {
+function CTable({ dataSource, columns, action = {}, loading = false }) {
   const [searchText, setSearchText] = useState('')
   const [filteredData, setFilteredData] = useState(dataSource)
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -91,15 +91,15 @@ function CTable({ dataSource, columns, action = {} }) {
     applyFilterAndSearch({}, searchText)
   }
 
-  const enhancedColumns = columns.map(col => {
+  const enhancedColumns = columns.map((col, colIndex) => {
     let newCol = { ...col }
-    // Thêm render để hiển thị mảng cách nhau dấu ;
+    // ensure column has a stable unique key for React/Antd
+    newCol.key = newCol.key || col.key || col.dataIndex || col.title || `col-${colIndex}`
     const originalRender = newCol.render
     newCol.render = (value, record, idx) => {
       if (Array.isArray(value)) {
         return value.join(', ')
       }
-      // Nếu column đã có render thì gọi lại
       if (originalRender) return originalRender(value, record, idx)
       return value
     }
@@ -111,7 +111,6 @@ function CTable({ dataSource, columns, action = {} }) {
         return String(a[col.dataIndex] || '').localeCompare(String(b[col.dataIndex] || ''))
       }
     }
-    // Thêm filterDropdown cho từng loại filter
     if (col.enableFilter) {
       if (col.filterType === 'numberRange') {
         newCol.filterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
@@ -241,7 +240,6 @@ function CTable({ dataSource, columns, action = {} }) {
           return dayjs(record[col.dataIndex]).isSame(dayjs(value), 'day')
         }
       } else {
-        // Default: text search
         newCol.filterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
           <div style={{ padding: 8 }}>
             <Input
@@ -278,7 +276,6 @@ function CTable({ dataSource, columns, action = {} }) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        {/* Left side */}
         <Button
           key={action.key}
           type={action.type}
@@ -295,7 +292,6 @@ function CTable({ dataSource, columns, action = {} }) {
           {action.label}
         </Button>
 
-        {/* Right side */}
         <Space>
           <Button
             icon={<FilterOutlined />}
@@ -313,19 +309,18 @@ function CTable({ dataSource, columns, action = {} }) {
           />
         </Space>
       </div>
-      {/* Row 2: Action buttons (ở dưới) */}
 
       <Table
         dataSource={filteredData}
         columns={enhancedColumns}
         pagination={{ pageSize: 25, showSizeChanger: true, pageSizeOptions: [25, 50] }}
-        rowKey={record => record.id || record.key}
+        rowKey={(record, index) => record?.id ?? record?.key ?? record?._id ?? `row-${index}`}
+        loading={loading}
         locale={{
           emptyText: 'Không có dữ liệu',
         }}
       />
 
-      {/* Modal filter nâng cao */}
       <Modal
         title="Lọc nâng cao"
         open={isFilterModalOpen}
@@ -344,11 +339,10 @@ function CTable({ dataSource, columns, action = {} }) {
         ]}
       >
         <Row gutter={[8, 8]}>
-          {columns.map(col => (
-            <Col span={24} key={col.dataIndex}>
+          {columns.map((col, i) => (
+            <Col span={24} key={col.key || col.dataIndex || col.title || i}>
               <div style={{ marginBottom: 8 }}>
                 <b>{col.title}</b>
-                {/* Filter UI nâng cao */}
                 {col.filterType === 'numberRange' ? (
                   <Input.Group compact>
                     <InputNumber

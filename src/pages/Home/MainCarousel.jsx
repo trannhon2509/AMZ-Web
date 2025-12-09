@@ -1,4 +1,3 @@
-// src/pages/Home/MainCarousel.jsx
 import React from 'react'
 import { Carousel, ConfigProvider } from 'antd'
 import { useSelector } from 'react-redux';

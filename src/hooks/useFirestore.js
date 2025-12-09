@@ -18,12 +18,6 @@ export const useFirestore = (db, collectionName = "home") => {
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
   }, [colRef]);
 
-  // const getDocById = useCallback(async (id) => {
-  //   const docRef = doc(db, collectionName, id);
-  //   const snapshot = await getDoc(docRef);
-  //   return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
-  // }, [db, collectionName]);
-
   const addDocData = useCallback(async (data) => {
     const docRef = await addDoc(colRef, data);
     return docRef.id;
@@ -58,7 +52,6 @@ export const useFirestore = (db, collectionName = "home") => {
                 .split("|")
                 .map((item) => (item === "null" ? "" : item.trim()));
 
-              // Insert key as id at the beginning
               rawArray.unshift(key);
 
               const product = parseProductFromArray(rawArray);

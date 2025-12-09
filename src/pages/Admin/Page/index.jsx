@@ -57,7 +57,6 @@ const PageManagement = () => {
         await updateDocData(docId, data)
         message.success('Lưu thành công!')
       } else {
-        // Xóa hết các doc cũ trước khi thêm mới
         const querySnapshot = await getDocs(collection(db, 'homeSettingService'))
         const deletePromises = querySnapshot.docs.map(d => deleteDoc(doc(db, 'homeSettingService', d.id)))
         await Promise.all(deletePromises)
@@ -82,7 +81,6 @@ const PageManagement = () => {
         onFinish={onFinish}
         style={{ marginTop: 16 }}
       >
-        {/* Thêm trường nhập nhiều từ khóa */}
         <Row style={{ marginBottom: 24, border: '1px solid #eee', padding: 16, borderRadius: 8 }}>
           <Col span={24}>
             <Title level={5} style={{ fontWeight: 600 }}>Từ khóa</Title>
@@ -109,7 +107,6 @@ const PageManagement = () => {
           </Col>
         </Row>
 
-        {/* Thêm trường nhập Youtube banner Home */}
         <Row style={{ marginBottom: 24, border: '1px solid #eee', padding: 16, borderRadius: 8 }}>
           <Col span={24}>
             <Title level={5} style={{ fontWeight: 600 }}>Youtube Banner</Title>
@@ -127,7 +124,6 @@ const PageManagement = () => {
         </Row>
 
 
-        {/* Banner chạy banner nhiều link */}
         <Row style={{ marginBottom: 24, border: '1px solid #eee', padding: 16, borderRadius: 8 }}>
           <Col span={24}>
             <Title level={5} style={{ fontWeight: 600 }}>Banner nhiều link</Title>
@@ -154,7 +150,6 @@ const PageManagement = () => {
           </Col>
         </Row>
 
-        {/* Banner Xem tất cả */}
         <Row style={{ marginBottom: 24, border: '1px solid #eee', padding: 16, borderRadius: 8 }}>
           <Col span={24}>
             <Title level={5} style={{ fontWeight: 600 }}>Banner xem tất cả</Title>
@@ -170,7 +165,6 @@ const PageManagement = () => {
           </Col>
         </Row>
 
-        {/* Banner Đổi mới ngay */}
         <Row style={{ marginBottom: 24, border: '1px solid #eee', padding: 16, borderRadius: 8 }}>
           <Col span={24}>
             <Title level={5}>Banner đổi mới ngay</Title>
@@ -186,7 +180,6 @@ const PageManagement = () => {
           </Col>
         </Row>
 
-        {/* Banner Top bán chạy */}
         <Row style={{ marginBottom: 24, border: '1px solid #eee', padding: 16, borderRadius: 8 }}>
           <Col span={24}>
             <Title level={5} style={{ fontWeight: 600 }}>Top bán chạy</Title>
@@ -209,7 +202,6 @@ const PageManagement = () => {
           </Col>
         </Row>
 
-        {/* Banner Deal cực cháy - Mua ngay kẻo lỡ */}
         <Row style={{ marginBottom: 24, border: '1px solid #eee', padding: 16, borderRadius: 8 }}>
           <Col span={24}>
             <Title level={5} style={{ fontWeight: 600 }}>Deal cực cháy - Mua ngay kẻo lỡ</Title>
@@ -232,7 +224,6 @@ const PageManagement = () => {
           </Col>
         </Row>
 
-        {/* Event Form */}
         <Row style={{ marginBottom: 24, border: '1px solid #eee', padding: 16, borderRadius: 8 }}>
           <Col span={24}>
             <Title level={5} style={{ fontWeight: 600 }}>Sự kiện</Title>
@@ -265,10 +256,7 @@ const PageManagement = () => {
             <Button type="primary" htmlType="submit">
               Lưu tất cả
             </Button>
-            {/* Ẩn nút xóa hoặc đổi thành reset */}
-            {/* <Button htmlType="button" onClick={onReset}>
-              Xóa tất cả
-            </Button> */}
+      
             <Button htmlType="button" onClick={onReset}>
               Reset về dữ liệu gốc
             </Button>

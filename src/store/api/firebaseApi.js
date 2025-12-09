@@ -1,24 +1,12 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 import { collection, getDocs, doc, updateDoc, deleteDoc, addDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
-
-const PRODUCT_COLLECTIONS = [
-  '01-nhet-tai-cu',
-  '04-de-ban-cu',
-  '05-loa-karaoke',
-  '06-hang-newseal',
-  '02-chup-tai-cu',
-  '03-di-dong-cu',
-];
-
-const CATEGORY_MAP = {
-  '01-nhet-tai-cu': 'Tai nghe nhét tai cũ',
-  '05-loa-karaoke': 'Loa karaoke cũ',
-  '04-de-ban-cu': 'Loa để bàn cũ',
-  '06-hang-newseal': 'Hàng newseal',
-  '02-chup-tai-cu': 'Tai nghe chụp tai cũ',
-  '03-di-dong-cu': 'Loa di động cũ',
-};
+import {
+  PRODUCT_COLLECTION_NAMES,
+  COLLECTION_TO_CATEGORY,
+  CATEGORY_DISPLAY_NAMES,
+  SERVICE_COLLECTIONS,
+} from '../../constants';
 
 const parseProductData = (value) => {
   if (!value || typeof value !== 'string') return null;
@@ -28,7 +16,7 @@ const parseProductData = (value) => {
     features, tableInfo, videoUrl
   ] = value.split('|');
   
-  const category = CATEGORY_MAP[code] || 'Loa di động cũ';
+  const category = COLLECTION_TO_CATEGORY[code] || CATEGORY_DISPLAY_NAMES.DI_DONG;
   
   return {
     name: name || '',
@@ -74,7 +62,7 @@ export const firebaseApi = createApi({
       async queryFn() {
         try {
           const allRawItems = [];
-          for (const colName of PRODUCT_COLLECTIONS) {
+          for (const colName of PRODUCT_COLLECTION_NAMES) {
             const snapshot = await getDocs(collection(db, colName));
             const items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
             allRawItems.push(...items);
@@ -90,7 +78,7 @@ export const firebaseApi = createApi({
     getHomeSettings: builder.query({
       async queryFn() {
         try {
-          const snapshot = await getDocs(collection(db, 'homeSettingService'));
+          const snapshot = await getDocs(collection(db, SERVICE_COLLECTIONS.HOME_SETTINGS));
           const data = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
           return { data };
         } catch (error) {
@@ -103,7 +91,7 @@ export const firebaseApi = createApi({
     updateHomeSetting: builder.mutation({
       async queryFn({ id, data }) {
         try {
-          const docRef = doc(db, 'homeSettingService', id);
+          const docRef = doc(db, SERVICE_COLLECTIONS.HOME_SETTINGS, id);
           await updateDoc(docRef, { ...data, updatedAt: new Date().toISOString() });
           return { data: { id, ...data } };
         } catch (error) {
@@ -116,7 +104,7 @@ export const firebaseApi = createApi({
     addHomeSetting: builder.mutation({
       async queryFn(data) {
         try {
-          const docRef = await addDoc(collection(db, 'homeSettingService'), {
+          const docRef = await addDoc(collection(db, SERVICE_COLLECTIONS.HOME_SETTINGS), {
             ...data,
             createdAt: new Date().toISOString(),
           });
@@ -131,7 +119,7 @@ export const firebaseApi = createApi({
     deleteHomeSetting: builder.mutation({
       async queryFn(id) {
         try {
-          await deleteDoc(doc(db, 'homeSettingService', id));
+          await deleteDoc(doc(db, SERVICE_COLLECTIONS.HOME_SETTINGS, id));
           return { data: id };
         } catch (error) {
           return { error: { message: error.message } };

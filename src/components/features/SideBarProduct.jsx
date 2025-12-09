@@ -6,7 +6,7 @@ function SideBarProduct({
   brands = [],
   priceRanges = [],
   forceShow = false,
-  onFilterChange, // Thêm prop này
+  onFilterChange, 
 }) {
   const screens = Grid.useBreakpoint()
   const dispatch = useDispatch();
@@ -14,9 +14,7 @@ function SideBarProduct({
     (state) => state.filters
   );
 
-  // const brands = [
-  //   ...new Set(filteredProduct.map((product) => product.brand).filter(Boolean))
-  // ];
+
  
 
   const memoBrands = useMemo(() => brands, [brands]);
@@ -34,7 +32,6 @@ function SideBarProduct({
   };
 
   const handlePriceChange = (value) => {
-    // Kiểm tra nếu đã chọn thì bỏ chọn, chưa chọn thì thêm vào
     if (selectedPrices.some((v) => v[0] === value[0] && v[1] === value[1])) {
       dispatch(setPriceRanges(selectedPrices.filter((v) => !(v[0] === value[0] && v[1] === value[1]))));
     } else {
@@ -42,16 +39,9 @@ function SideBarProduct({
     }
   };
 
-  // const handleNeedChange = (value) => {
-  //   if (selectedNeeds.includes(value)) {
-  //     dispatch(setNeeds(selectedNeeds.filter((v) => v !== value)));
-  //   } else {
-  //     dispatch(setNeeds([...selectedNeeds, value]));
-  //   }
-  // };
+
 
   useEffect(() => {
-    // Cleanup khi component unmount
     return () => {
       dispatch(resetFilter());
     };
@@ -67,8 +57,6 @@ function SideBarProduct({
 
   useEffect(() => {
     getCombinedPriceRange(selectedPrices);
-    // Dispatch lên store hoặc xử lý tiếp ở đây
-    // dispatch(setCombinedPriceRange(combined)); // Nếu có action này
   }, [selectedPrices]);
 
   useEffect(() => {
@@ -138,38 +126,8 @@ function SideBarProduct({
             </label>
           </div>
         ))}
-        {/* Hiển thị khoảng giá tổng hợp nếu có chọn */}
-        {/* {selectedPrices.length > 0 && (
-          <div className="mt-2 text-sm text-gray-600">
-            Đã chọn: {(() => {
-              const all = selectedPrices.flat();
-              const min = Math.min(...all);
-              const max = Math.max(...all);
-              return `${min.toLocaleString()}₫ - ${max.toLocaleString()}₫`;
-            })()}
-          </div>
-        )} */}
+   
       </div>
-
-      {/* <div className="mt-6">
-        <div className="font-semibold mb-2 text-orange-600 tracking-wide">Nhu cầu sử dụng</div>
-        {needs.map((need) => (
-          <div key={need.value} className="mb-1">
-            <label className="cursor-pointer flex items-center group transition-all duration-200">
-              <input
-                type="checkbox"
-                checked={selectedNeeds.includes(need.value)}
-                onChange={() => handleNeedChange(need.value)}
-                className="accent-orange-500 !mr-1.5 scale-110 transition-transform duration-200 group-hover:scale-125"
-              />
-              <span className={`transition-colors duration-200 ${selectedNeeds.includes(need.value) ? 'text-orange-500 font-semibold' : 'group-hover:text-orange-400'}`}>
-                {need.label}
-              </span>
-            </label>
-          </div>
-        ))}
-      </div> */}
-
        <button
           className="mt-4 w-full py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded transition"
           onClick={handleReset}

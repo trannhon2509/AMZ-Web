@@ -11,7 +11,6 @@ function BannerCustom2() {
   const navigate = useNavigate();
   const home = useSelector(state => state.settings.homeSettings);
 
-  // Lấy link banner, ưu tiên link từ home, nếu không có thì dùng ảnh mặc định
   const bannerSrc = (home && home[0] && home[0].bannerNowLink) ? home[0].bannerNowLink : bannerCustom2;
 
   return (
@@ -22,8 +21,6 @@ function BannerCustom2() {
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 scale-100 group-hover:scale-105"
         style={{ zIndex: 1 }}
       />
-      {/* Overlay: Lớp phủ màu đen mờ lên ảnh nền để làm nổi bật nội dung */}
-      {/* <div className="absolute inset-0 bg-black/40 z-5 pointer-events-none"></div> */}
       <div className="flex-1 flex flex-col justify-center pl-8 pr-8 py-6 z-10 animate-fade-in">
         <div>
           <h2 className="!font-extrabold text-3xl md:text-6xl leading-tight mb-2 text-white drop-shadow-lg transition-all duration-300">
@@ -55,7 +52,6 @@ function BannerCustom2() {
           </div>
         </div>
       </div>
-      {/* CSS cho hiệu ứng fade-in */}
       <style>
         {`
           .animate-fade-in {

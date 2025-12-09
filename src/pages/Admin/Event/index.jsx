@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import CTable from '@/components/ui/table'
-import { Alert, Modal, Form, Input, DatePicker, Button, Popconfirm, message } from 'antd'
+import { Alert, Modal, Form, Input, DatePicker, Button, Popconfirm, message, Table } from 'antd'
 import moment from 'moment'
 import { db } from '@/lib/firebase'
 import { useFirestore } from '@/hooks/useFirestore'
@@ -90,7 +89,6 @@ function EventManagement() {
     if (range) setSavedRange(range)
     setIsImageModalOpen(true)
   };
-  // Insert image when user clicks "Insert"
   const insertImage = () => {
     const editor = quillRef.current?.getEditor()
 
@@ -115,7 +113,6 @@ function EventManagement() {
     setContent(val)
   }
 
-  // Mở modal Thêm/Sửa
   const openModal = (type, record = null) => {
     setModal({ visible: true, type, record });
     if (type === 'edit' && record) {
@@ -138,7 +135,6 @@ function EventManagement() {
   };
 
 
-  // Đóng modal
   const closeModal = () => {
     form.resetFields();
     setContent('');
@@ -151,7 +147,6 @@ function EventManagement() {
     setModal({ visible: false, type: '', record: null })
   }
 
-  // Lấy danh sách sự kiện từ Firestore
   React.useEffect(() => {
     const fetchEvents = async () => {
       const events = await getAllDocs()
@@ -175,7 +170,6 @@ function EventManagement() {
 
 
 
-  // Xử lý submit form
   const handleOk = () => {
     form.validateFields().then(async values => {
       const data = {
@@ -203,7 +197,6 @@ function EventManagement() {
     })
   }
 
-  // Xử lý xóa
   const handleDelete = async (record) => {
     await deleteDocData(record.id)
     setDataSource(dataSource.filter(item => item.id !== record.id))
@@ -213,46 +206,47 @@ function EventManagement() {
 
 
 
-  // Thêm cột thao tác
   const tableColumns = [
     ...columns,
     {
       title: 'Thao tác',
-      key: 'actions',
-      render: (_, record) => (
-        <>
-          <Button style={{ background: '#ff9800', color: '#fff', border: 'none', borderRadius: '3px', padding: '4px 8px', cursor: 'pointer', marginRight: 8 }} onClick={() => openModal('edit', record)} >
-            Sửa
-          </Button>
-          <Popconfirm
-            title="Bạn chắc chắn muốn xóa?"
-            onConfirm={() => handleDelete(record)}
-            okText="Xóa"
-            cancelText="Hủy"
-          >
-            <Button style={{ background: '#f44336', color: '#fff', border: 'none', borderRadius: '3px', padding: '4px 8px', cursor: 'pointer' }}>
-              Xóa
+        key: 'actions',
+        render: (_, record) => (
+          <>
+            <Button type="default" size="small" style={{ marginRight: 8 }} onClick={() => openModal('edit', record)}>
+              Sửa
             </Button>
-          </Popconfirm>
-        </>
-      ),
+            <Popconfirm
+              title="Bạn chắc chắn muốn xóa?"
+              onConfirm={() => handleDelete(record)}
+              okText="Xóa"
+              cancelText="Hủy"
+            >
+              <Button type="primary" danger size="small">
+                Xóa
+              </Button>
+            </Popconfirm>
+          </>
+        ),
     },
   ]
 
+  const data = dataSource || [];
+
   return (
     <div>
-      <CTable
+      <div className="flex gap-2 mb-5 items-center justify-between">
+        <div />
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <Button type="primary" onClick={() => openModal('add')}>Thêm sự kiện</Button>
+        </div>
+      </div>
+
+      <Table
         columns={tableColumns}
-        dataSource={dataSource}
-        rowKey="id"
-        action={
-          {
-            key: 'add',
-            label: 'Thêm sự kiện',
-            type: 'primary',
-            onClick: () => openModal('add'),
-          }
-        }
+        dataSource={data}
+        rowKey={(record) => record.id}
+        pagination={{ pageSize: 10 }}
       />
       <Modal
         open={modal.visible}
@@ -321,8 +315,6 @@ function EventManagement() {
           </Form.Item>
           <Form.Item
             label="Bài viết"
-            // name="content"
-            // rules={[{ required: true, message: 'Viết nội dung cho Sự kiện' }]}
           >
             <ReactQuill
               ref={quillRef}

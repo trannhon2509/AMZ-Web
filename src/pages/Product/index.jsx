@@ -1,108 +1,74 @@
-import React, { useEffect, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { ProductGrid } from '../../components/product'
 import { Grid } from 'antd'
-import { usePostService } from '../../services/posts.service'
 
+import { selectAllProducts } from '../../store/slices/productsSlice'
 import { selectBrands, selectCategory, selectPriceRanges } from '../../store/slices/filtersSlice'
+import { selectPosts } from '../../store/slices/postsSlice'
+import { FILTER_VALUES, BESTSELLER_VALUES, SORT_KEYS } from '../../constants'
 
 const { useBreakpoint } = Grid
 
-const sortOptions = [
-  { label: 'Bán chạy nhất', value: 'bestseller' },
-  { label: 'Khuyến mãi hot', value: 'hotdeal' },
-  { label: 'Giá tăng dần', value: 'asc' },
-  { label: 'Giá giảm dần', value: 'desc' },
+const SORT_OPTIONS = [
+  { label: 'Bán chạy nhất', value: SORT_KEYS.BESTSELLER },
+  { label: 'Khuyến mãi hot', value: SORT_KEYS.HOTDEAL },
+  { label: 'Giá tăng dần', value: SORT_KEYS.ASC },
+  { label: 'Giá giảm dần', value: SORT_KEYS.DESC },
 ]
 
+const SORT_COMPARATORS = {
+  [SORT_KEYS.BESTSELLER]: (a, b) => (b.isBestSeller === BESTSELLER_VALUES.YES ? 1 : 0) - (a.isBestSeller === BESTSELLER_VALUES.YES ? 1 : 0),
+  [SORT_KEYS.HOTDEAL]: (a, b) => (Number(b.salePercent) || 0) - (Number(a.salePercent) || 0),
+  [SORT_KEYS.ASC]: (a, b) => Number(a.priceForSale) - Number(b.priceForSale),
+  [SORT_KEYS.DESC]: (a, b) => Number(b.priceForSale) - Number(a.priceForSale),
+}
+
 function Product() {
-  const { getPostsWithStore } = usePostService();
-  const [products, setProducts] = useState([])
-  const [selectedSort, setSelectedSort] = useState('bestseller')
-  const [posts, setPosts] = useState([])
+  const [selectedSort, setSelectedSort] = useState(SORT_KEYS.BESTSELLER)
   const screens = useBreakpoint()
   const isSmall = !screens.md
   const isMedium = screens.md && !screens.lg
-  const allProductsState = useSelector((state) => state.products.allProducts);
-  const allProductsArray = Array.isArray(allProductsState) ? allProductsState : Object.values(allProductsState).flat();
-  const category = useSelector(selectCategory);
-  let filteredProduct = allProductsArray
+  
+  const allProducts = useSelector(selectAllProducts)
+  const category = useSelector(selectCategory)
+  const brands = useSelector(selectBrands)
+  const priceRanges = useSelector(selectPriceRanges)
+  const posts = useSelector(selectPosts)
 
-  if (category != "Tất cả sản phẩm") {
-    filteredProduct = allProductsArray.filter(
-      (product) => product.category === category
-    );
-  }
+  const filteredProducts = useMemo(() => {
+    let result = [...allProducts]
 
+    if (category && category !== FILTER_VALUES.ALL_PRODUCTS) {
+      result = result.filter(p => p.category === category)
+    }
 
-  const brands = useSelector(selectBrands);
-  const priceRanges = useSelector(selectPriceRanges);
-  const [loading, setLoading] = useState(false);
+    if (brands.length > 0) {
+      result = result.filter(p => brands.includes(p.brand))
+    }
 
-  useEffect(() => {
-    // Lấy bài viết
-    getPostsWithStore().then(posts => {
-      setPosts(posts)
-    })
-    setProducts(filteredProduct)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-  useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => {
-      const filtered = filteredProduct
-        // Filter by brand
-        .filter(product => {
-          if (brands.length === 0) return true;
-          return brands.includes(product.brand);
-        })
-        // Filter by price range
-        .filter(product => {
-          if (priceRanges.length === 0) return true;
-          const price = Number(product.priceForSale);
-          return priceRanges.some(([min, max]) => price >= min && price <= max);
-        });
-      let sorted = [...filtered];
-      switch (selectedSort) {
-        case 'bestseller':
-          sorted.sort((a, b) => {
-            const aBest = a.isBestSeller === "1" ? 1 : 0;
-            const bBest = b.isBestSeller === "1" ? 1 : 0;
-            return bBest - aBest;
-          });
-          break;
+    if (priceRanges.length > 0) {
+      result = result.filter(p => {
+        const price = Number(p.priceForSale) || 0
+        return priceRanges.some(([min, max]) => price >= min && price <= max)
+      })
+    }
 
-        case 'hotdeal':
-          sorted.sort((a, b) => {
-            const aSale = Number(a.salePercent) || 0;
-            const bSale = Number(b.salePercent) || 0;
-            return bSale - aSale;
-          });
-          break;
+    const comparator = SORT_COMPARATORS[selectedSort]
+    if (comparator) result.sort(comparator)
 
-        case 'asc':
-          sorted.sort((a, b) => Number(a.priceForSale) - Number(b.priceForSale));
-          break;
+    return result
+  }, [allProducts, category, brands, priceRanges, selectedSort])
 
-        case 'desc':
-          sorted.sort((a, b) => Number(b.priceForSale) - Number(a.priceForSale));
-          break;
-
-        default:
-          break;
-      }
-
-      setProducts(sorted);
-      setLoading(false);
-    }, 100);
-    return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brands, priceRanges, selectedSort])
+  const randomPost = useMemo(() => {
+    if (posts.length === 0) return null
+    return posts[Math.floor(Math.random() * posts.length)]
+  }, [posts])
 
   const handleSortClick = (option) => {
     setSelectedSort(option.value)
   }
-  // Giả sử bạn có một mảng sản phẩm tên là products
+
   return (
     <div>
       <div
@@ -113,29 +79,23 @@ function Product() {
       >
         {!(isSmall || isMedium) && (
           <span
-            className={`font-medium text-[#222] mr-2  text-nowrap ${isSmall
-              ? 'text-[16px] '
-              : isMedium
-                ? 'text-[14px]'
-                : 'text-[20px]'
-              }`}
+            className={`font-medium text-[#222] mr-2 text-nowrap ${
+              isSmall ? 'text-[16px]' : isMedium ? 'text-[14px]' : 'text-[20px]'
+            }`}
           >
             Sắp xếp theo
           </span>
         )}
         <div className="flex gap-2 w-full overflow-x-auto">
-          {sortOptions.map(option => (
+          {SORT_OPTIONS.map(option => (
             <button
               key={option.value}
               className={
                 (selectedSort === option.value
                   ? "border border-[#D65312] text-[#D65312] bg-white font-medium focus:outline-none"
                   : "border border-[#e0e0e0] text-[#222] bg-white font-medium focus:outline-none hover:border-[#D65312]") +
-                ` rounded-[10px] ${isSmall
-                  ? 'p-1 text-[10px]'
-                  : isMedium
-                    ? 'px-1 py-1 text-[12px]'
-                    : 'px-6 py-1 text-[20px]'
+                ` rounded-[10px] ${
+                  isSmall ? 'p-1 text-[10px]' : isMedium ? 'px-1 py-1 text-[12px]' : 'px-6 py-1 text-[20px]'
                 }`
               }
               onClick={() => handleSortClick(option)}
@@ -145,40 +105,28 @@ function Product() {
           ))}
         </div>
       </div>
-      {products.length === 0 ? (
+      
+      {filteredProducts.length === 0 ? (
         <div>Không có sản phẩm phù hợp</div>
       ) : (
-        loading ? (
-          <div className="flex items-center justify-center w-full min-h-screen">
-            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-500"></div>
-          </div>
-
-        ) : (
-          <ProductGrid products={products} />
-        )
+        <ProductGrid products={filteredProducts} />
       )}
+      
       <div className='mt-[30px]'>
-        {/* HIển thị bài viết */}
-        {posts.length > 0 ? (
-          (() => {
-            const randomPost = posts[Math.floor(Math.random() * posts.length)];
-            return (
-              <div className="grid grid-cols-1 gap-4">
-                <div key={randomPost.id} className="rounded-lg">
-                  <h1 className="text-[21px] be-vietnam-pro-medium font-semibold">{randomPost.title}</h1>
-                  <div
-                    className="text-gray-600 be-vietnam-pro"
-                    dangerouslySetInnerHTML={{ __html: randomPost.content }}
-                  />
-                </div>
-              </div>
-            );
-          })()
+        {randomPost ? (
+          <div className="grid grid-cols-1 gap-4">
+            <div key={randomPost.id} className="rounded-lg">
+              <h1 className="text-[21px] be-vietnam-pro-medium font-semibold">{randomPost.title}</h1>
+              <div
+                className="text-gray-600 be-vietnam-pro"
+                dangerouslySetInnerHTML={{ __html: randomPost.content }}
+              />
+            </div>
+          </div>
         ) : (
           <div>Không có bài viết nào</div>
         )}
       </div>
-      {/* <img src="https://drive.google.com/thumbnail?id=1qdwH07RgKpoo55w52Xwdre-fXyNa9G20" alt="Thumbnail" /> */}
     </div>
   )
 }

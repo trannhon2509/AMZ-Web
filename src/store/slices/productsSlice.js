@@ -1,88 +1,27 @@
 import { createSlice, createSelector } from '@reduxjs/toolkit';
-
-const CATEGORY_GROUPS = {
-  'Tai nghe': ['Tai nghe nhét tai cũ', 'Tai nghe chụp tai cũ'],
-  'Loa': ['Loa di động cũ', 'Loa dể bàn cũ', 'Loa karaoke cũ'],
-};
-
-export const PRODUCT_CATEGORIES = {
-  NHET_TAI: 'nhet-tai-cu',
-  CHUP_TAI: 'chup-tai-cu',
-  DI_DONG: 'di-dong-cu',
-  DE_BAN: 'de-ban-cu',
-  KARAOKE: 'loa-karaoke',
-  NEWSEAL: 'hang-newseal',
-};
+import { getCategoryGroup, FILTER_VALUES, BESTSELLER_VALUES, PRODUCT_DEFAULTS } from '../../constants';
 
 const initialState = {
-  categories: {
-    [PRODUCT_CATEGORIES.NHET_TAI]: [],
-    [PRODUCT_CATEGORIES.CHUP_TAI]: [],
-    [PRODUCT_CATEGORIES.DI_DONG]: [],
-    [PRODUCT_CATEGORIES.DE_BAN]: [],
-    [PRODUCT_CATEGORIES.KARAOKE]: [],
-    [PRODUCT_CATEGORIES.NEWSEAL]: [],
-  },
-  allProducts: [],
-  currentProduct: null,
-  selectedProduct: null,
-  relatedProducts: [],
+  items: [],
   bestSellerFilter: '',
   onSaleFilter: '',
+  currentProduct: null,
 };
 
 const productsSlice = createSlice({
   name: 'products',
   initialState,
   reducers: {
-    setAllProducts: (state, action) => {
-      state.allProducts = action.payload;
-    },
-    setCategoryProducts: (state, action) => {
-      const { category, products } = action.payload;
-      if (state.categories[category] !== undefined) {
-        state.categories[category] = products;
-      }
-    },
-    addProductToCategory: (state, action) => {
-      const { category, product } = action.payload;
-      if (state.categories[category] !== undefined) {
-        state.categories[category].push(product);
-      }
-    },
-    setCurrentProduct: (state, action) => {
-      state.currentProduct = action.payload;
-    },
-    clearCurrentProduct: (state) => {
-      state.currentProduct = null;
-    },
-    setSelectedProduct: (state, action) => {
-      state.selectedProduct = action.payload;
-    },
-    clearSelectedProduct: (state) => {
-      state.selectedProduct = null;
-    },
-    setRelatedProducts: (state, action) => {
-      state.relatedProducts = action.payload;
-    },
-    clearRelatedProducts: (state) => {
-      state.relatedProducts = [];
-    },
-    clearAllCategories: (state) => {
-      Object.keys(state.categories).forEach(key => {
-        state.categories[key] = [];
-      });
-    },
+    setAllProducts: (state, action) => { state.items = action.payload; },
+    setCurrentProduct: (state, action) => { state.currentProduct = action.payload; },
+    clearCurrentProduct: (state) => { state.currentProduct = null; },
     setBestSellerFilter: (state, action) => {
       state.bestSellerFilter = state.bestSellerFilter === action.payload ? '' : action.payload;
     },
     setOnSaleFilter: (state, action) => {
       state.onSaleFilter = state.onSaleFilter === action.payload ? '' : action.payload;
     },
-    resetFilters: (state) => {
-      state.bestSellerFilter = '';
-      state.onSaleFilter = '';
-    },
+    resetFilters: (state) => { state.bestSellerFilter = ''; state.onSaleFilter = ''; },
     resetProducts: () => initialState,
   },
 });
@@ -91,22 +30,17 @@ const selectProductsState = (state) => state.products;
 
 export const selectAllProducts = createSelector(
   selectProductsState,
-  (products) => {
-    const all = products.allProducts;
-    return Array.isArray(all) ? all : Object.values(all).flat();
-  }
+  (products) => products.items || []
 );
 
-const getProductGroup = (category) => {
-  for (const [group, categories] of Object.entries(CATEGORY_GROUPS)) {
-    if (categories.includes(category)) return group;
-  }
-  return '';
-};
+export const selectProductsByCategory = (category) => createSelector(
+  selectAllProducts,
+  (products) => (!category || category === FILTER_VALUES.ALL_PRODUCTS) ? products : products.filter(p => p.category === category)
+);
 
 export const selectBestSellers = createSelector(
   selectAllProducts,
-  (products) => products.filter((p) => p.isBestSeller === '1')
+  (products) => products.filter((p) => p.isBestSeller === BESTSELLER_VALUES.YES)
 );
 
 export const selectOnSaleProducts = createSelector(
@@ -116,45 +50,34 @@ export const selectOnSaleProducts = createSelector(
 
 export const selectBestSellerFilter = (state) => state.products.bestSellerFilter;
 export const selectOnSaleFilter = (state) => state.products.onSaleFilter;
+export const selectCurrentProduct = (state) => state.products.currentProduct;
 
 export const selectFilteredBestSellers = createSelector(
   [selectBestSellers, selectBestSellerFilter],
-  (products, filter) => {
-    if (!filter) return products;
-    return products.filter((p) => getProductGroup(p.category) === filter);
-  }
+  (products, filter) => filter ? products.filter((p) => getCategoryGroup(p.category) === filter) : products
 );
 
 export const selectFilteredOnSale = createSelector(
   [selectOnSaleProducts, selectOnSaleFilter],
-  (products, filter) => {
-    if (!filter) return products;
-    return products.filter((p) => getProductGroup(p.category) === filter);
-  }
+  (products, filter) => filter ? products.filter((p) => getCategoryGroup(p.category) === filter) : products
 );
 
-export const selectCategoryProducts = (category) => (state) => 
-  state.products.categories[category] || [];
-export const selectCurrentProduct = (state) => state.products.currentProduct;
-export const selectSelectedProduct = (state) => state.products.selectedProduct;
-export const selectRelatedProducts = (state) => state.products.relatedProducts;
+export const selectProductById = (id) => (state) => state.products.items.find((p) => p.id === id);
 
-export const selectAllCategoryProducts = createSelector(
-  selectProductsState,
-  (products) => Object.values(products.categories).flat()
+export const selectRelatedProducts = (productId, category, limit = 4) => createSelector(
+  selectAllProducts,
+  (products) => category ? products.filter(p => p.id !== productId && p.category === category).slice(0, limit) : []
+);
+
+export const selectUniqueBrands = createSelector(
+  selectAllProducts,
+  (products) => [...new Set(products.map(p => p.brand).filter(Boolean))].sort()
 );
 
 export const {
   setAllProducts,
-  setCategoryProducts,
-  addProductToCategory,
   setCurrentProduct,
   clearCurrentProduct,
-  setSelectedProduct,
-  clearSelectedProduct,
-  setRelatedProducts,
-  clearRelatedProducts,
-  clearAllCategories,
   setBestSellerFilter,
   setOnSaleFilter,
   resetFilters,

@@ -46,11 +46,7 @@ function Policy() {
   const [imageUrl, setImageUrl] = useState('')
   const quillRef = useRef(null)
   const [savedRange, setSavedRange] = useState(null);
-  console.log("cate", category)
   const [policyInfo, setPolicyInfo] = useState({})
-
-
-
 
   const handleImageClick = () => {
     const editor = quillRef.current?.getEditor()
@@ -58,7 +54,6 @@ function Policy() {
     if (range) setSavedRange(range)
     setIsModalOpen(true)
   };
-  // Insert image when user clicks "Insert"
   const insertImage = () => {
     const editor = quillRef.current?.getEditor()
 
@@ -78,7 +73,6 @@ function Policy() {
     setSavedRange(null)
   };
 
-  // Register custom handler on mount
   useEffect(() => {
     const quill = quillRef.current.getEditor();
     quill.getModule('toolbar').addHandler('image', handleImageClick);
@@ -108,7 +102,6 @@ function Policy() {
       const docs = await getAllDocs()
       if (docs.length > 0) {
         const policy = docs.find(item => item.id === id)
-        console.log("Poli:", id)
         setPolicyInfo(policy)
       }
     }
@@ -151,13 +144,9 @@ function Policy() {
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: 24, gap: 16 }}>
-
-      {/* Top Actions */}
-
       <label style={{ fontWeight: 700, fontSize: 25 }}>{"Chỉnh sửa " + category}</label>
       <label style={{ fontWeight: 500 }}>Tên bài viết:</label>
       <Input value={titlePost} onChange={(e) => setTitlePost(e.target.value)} />
-      {/* Rich Text Editor */}
       <div style={{ flex: 1, minHeight: 0 }}>
         <label style={{ fontWeight: 500, display: 'block', marginBottom: 8 }}>Nội dung bài viết:</label>
         <ReactQuill

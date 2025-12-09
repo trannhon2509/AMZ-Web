@@ -1,8 +1,4 @@
-/**
- * Utils Index - Export tất cả utils
- */
 
-// Product utilities
 export {
   parseProductFromArray,
   getCollectionByCategory,
@@ -15,7 +11,6 @@ export {
   getPrimaryColor,
 } from './product.utils';
 
-// Format utilities
 export {
   formatPhoneNumber,
   formatCurrency,
@@ -25,7 +20,6 @@ export {
   slugify,
 } from './format.utils';
 
-// Table Info utilities
 export {
   tableInfoToString,
   stringToTableInfo,

@@ -10,8 +10,6 @@ const { useBreakpoint } = Grid
 function MainLayout({ children }) {
   const screens = useBreakpoint()
 
-  // screens.sm, screens.md, screens.lg là boolean
-  // Ví dụ: screens.sm === true nếu màn hình >= sm
 
   return (
     <div>
@@ -31,11 +29,11 @@ function MainLayout({ children }) {
             className='hidden sm:block'
             style={{
               position: 'sticky',
-              top: 164, // chiều cao Header, chỉnh lại nếu Header cao khác
+              top: 164, 
               flex: `0 0 ${screens.lg ? 303 : screens.md ? 180 : 250}px`,
               maxWidth: screens.lg ? 303 : screens.md ? 180 : 250,
               width: '100%',
-              height: 'calc(100vh - 72px)', // trừ chiều cao Header
+              height: 'calc(100vh - 72px)',
               overflowY: 'auto'
             }}
           >

@@ -1,8 +1,7 @@
 /* eslint-disable no-unused-vars */
 import React, { useEffect, useState } from 'react'
-import CTable from '@/components/ui/table'
 import { db } from '@/lib/firebase'
-import { message, Modal, Form, Select, Popconfirm, Button } from 'antd' // Thêm dòng này
+import { message, Modal, Form, Select, Popconfirm, Button, Table } from 'antd' 
 import 'react-quill/dist/quill.snow.css'
 import PostForm from './PostForm'
 import { collection, deleteDoc, doc, getDocs, query, updateDoc } from 'firebase/firestore'
@@ -14,7 +13,6 @@ const postTypeOptions = [
 ]
 
 function PostManagement() {
-  // const { getAllDocs, updateDocData, deleteDocData } = useFirestore(db, 'postService')
   const [dataSource, setDataSource] = useState([])
   const [loading, setLoading] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
@@ -22,8 +20,8 @@ function PostManagement() {
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [editRecord, setEditRecord] = useState(null)
   const [editTitle, setEditTitle] = useState('')
-  const [editContent, setEditContent] = useState('') // Thêm state này
-  const [editForm] = Form.useForm() // Thêm dòng này
+  const [editContent, setEditContent] = useState('') 
+  const [editForm] = Form.useForm() 
   const [collectionName, setCollectionName] = useState('postService')
   const [formType, setFormType] = useState('Add')
 
@@ -52,29 +50,15 @@ function PostManagement() {
       showSorterTooltip: false,
       render: (text, record) => (
         <div style={{ display: "flex", gap: "5px", justifyContent: "center" }}>
-          <button
-            style={{ background: '#ff9800', color: '#fff', border: 'none', borderRadius: '3px', padding: '4px 8px', cursor: 'pointer' }}
-            onClick={() => {
-              setFormType('Update')
-              handleEdit(record, 'Update')
-            }}
-          >Sửa</button>
+          <Button type="default" size="small" onClick={() => { setFormType('Update'); handleEdit(record, 'Update'); }}>Sửa</Button>
           <Popconfirm
             title="Bạn chắc chắn muốn xóa?"
             onConfirm={() => handleDelete(record)}
             okText="Xóa"
             cancelText="Hủy"
           >
-            <Button style={{ background: '#f44336', color: '#fff', border: 'none', borderRadius: '3px', padding: '4px 8px', cursor: 'pointer' }}>
-              Xóa
-            </Button>
+            <Button type="primary" danger size="small">Xóa</Button>
           </Popconfirm>
-          {/* <button
-            style={{ background: '#f44336', color: '#fff', border: 'none', borderRadius: '3px', padding: '4px 8px', cursor: 'pointer' }}
-            onClick={() => {
-              handleDelete(record)
-            }}
-          >Xóa</button> */}
         </div>
       ),
     },
@@ -96,7 +80,6 @@ function PostManagement() {
   }, [collectionName])
 
 
-  // Xử lý xóa bài viết với xác nhận của Ant Design
   const handleDelete = (record) => {
     try {
       const docRef = doc(db, collectionName, record.id);
@@ -109,11 +92,10 @@ function PostManagement() {
     }
   }
 
-  // Khi mở modal sửa, set giá trị cho form
   const handleEdit = (record = {}, type = "Add") => {
     setEditRecord(record || '')
     setEditTitle(record.title || '')
-    setEditContent(record.content || '') // Thêm dòng này
+    setEditContent(record.content || '') 
     setEditModalOpen(true)
     setFormType(type)
     editForm.setFieldsValue({ title: record.title, content: record.content || '' })
@@ -121,7 +103,6 @@ function PostManagement() {
   }
 
 
-  // Lưu chỉnh sửa
   const handleSaveEdit = async () => {
     try {
       const values = await editForm.validateFields()
@@ -137,22 +118,19 @@ function PostManagement() {
     }
   }
 
-  // Đóng modal sửa
   const handleCloseEditModal = () => {
     setEditModalOpen(false)
     setEditRecord(null)
     setEditTitle('')
-    setEditContent('') // Thêm dòng này
+    setEditContent('') 
     editForm.resetFields()
   }
 
-  // Xử lý xem nội dung
   const handleFinishPostForm = () => {
     setEditModalOpen(false)
     fetchData()
   }
 
-  // Đóng modal
   const handleCloseModal = () => {
     setModalOpen(false)
     setModalContent('')
@@ -160,7 +138,6 @@ function PostManagement() {
 
   return (
     <div>
-      {/* Post Type Selector */}
       <div className='mb-4'>
         <label style={{ fontWeight: 500, marginRight: 10, }}>Chọn loại bài viết:</label>
         <Select
@@ -174,21 +151,21 @@ function PostManagement() {
           style={{ width: 300, marginTop: 8 }}
         />
       </div>
-      <CTable
+      <div className="flex gap-2 mb-5 items-center justify-between">
+        <div />
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <Button type="primary" onClick={() => handleEdit('', 'Add')}>Thêm bài viết</Button>
+        </div>
+      </div>
+
+      <Table
         columns={columns}
         dataSource={dataSource}
+        rowKey={(record) => record.id}
+        pagination={{ pageSize: 10 }}
         loading={loading}
-        action={
-          {
-            key: 'add',
-            label: 'Thêm bài viết',
-            type: 'primary',
-            onClick: () => handleEdit('', 'Add'),
-          }
-        }
       />
 
-      {/* Modal xem nội dung dùng Ant Design */}
       <Modal
         title="Nội dung bài viết"
         open={modalOpen}
@@ -201,47 +178,18 @@ function PostManagement() {
         </div>
       </Modal>
 
-      {/* Modal sửa bài viết dùng Ant Design */}
       <Modal
         title=""
         open={editModalOpen}
-        // onOk={handleSaveEdit}
         onCancel={handleCloseEditModal}
-        // okText="Lưu"
-        // cancelText="Hủy"
         footer={null}
         destroyOnHidden
-        width={800} // Cho rộng hơn để dễ sửa nội dung
+        width={800}
       >
         <PostForm initialValues={editRecord} type={formType} collectionOrigin={collectionName} onFinish={handleFinishPostForm}>
 
         </PostForm>
-        {/* <Form form={editForm} layout="vertical">
-          <Form.Item
-            label="Tiêu đề"
-            name="title"
-            rules={[
-              { required: true, message: 'Vui lòng nhập tiêu đề!' },
-              { max: 100, message: 'Tiêu đề tối đa 100 ký tự!' }
-            ]}
-          >
-            <Input maxLength={100} />
-          </Form.Item>
-          <Form.Item
-            label="Nội dung"
-            name="content"
-            rules={[
-              { required: true, message: 'Vui lòng nhập nội dung!' }
-            ]}
-          >
-            <ReactQuill
-              theme="snow"
-              modules={modules}
-              formats={formats}
-              style={{ height: '100%', minHeight: 300 }}
-            />
-          </Form.Item>
-        </Form> */}
+   
       </Modal>
     </div>
   )
